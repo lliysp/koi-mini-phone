@@ -34,8 +34,8 @@
         <button id="shelfMenuBtn" class="shelf-icon-btn" type="button" aria-label="书架菜单" aria-haspopup="menu" aria-expanded="false">⋯</button>
       </div>
     </header>
-    <div id="koiBindBar" class="koi-bind-bar" hidden>
-      <button id="koiBindChatBtn" class="koi-bind-btn" type="button">装订当前聊天</button>
+    <div id="koiBindBar" class="koi-bind-fab" hidden>
+      <button id="koiBindChatBtn" class="koi-bind-btn" type="button" aria-label="装订当前聊天" title="装订当前聊天"><span aria-hidden="true">+</span></button>
     </div>
     <nav id="shelfMenu" class="shelf-popmenu" role="menu" aria-label="书架菜单" hidden>
       <button id="shelfMenuSortBtn" class="shelf-popmenu-item" type="button" role="menuitem">排序</button>
@@ -52,7 +52,7 @@
     <div id="shelfEmpty" class="empty" hidden>
       <img class="empty-logo" src="logo-full.webp" alt="" aria-hidden="true" draggable="false">
       <h2>书架还是空的</h2>
-      <p>在酒馆里选一个有消息的角色聊天，<br>再点上方「装订当前聊天」把它装订成书。</p>
+      <p>在酒馆里选一个有消息的角色聊天，<br>再点右下角悬浮的「＋」把当前聊天装订成书。</p>
     </div>
 
     <div id="bookGrid" class="book-grid"></div>

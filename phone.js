@@ -56,27 +56,35 @@
         #shelfView .brand h1 { display: block; white-space: normal; overflow-wrap: anywhere; }
         #shelfView .brand h1 .brand-name { display: inline; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
         #shelfView .brand h1 em { white-space: nowrap; }
-        /* 当前聊天只手动装订：书架头部下方一个明确入口，不再打开尺素就偷偷导入/更新。 */
-        #shelfView .koi-bind-bar { display: flex; margin: -12px 0 14px; }
-        #shelfView .koi-bind-bar[hidden] { display: none; }
+        /* 当前聊天只手动装订：书架右下角固定悬浮的「＋」按钮，滚动时也在；不再打开尺素就偷偷导入/更新。 */
+        #shelfView { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+        #shelfView .koi-bind-fab {
+            position: fixed;
+            right: 18px;
+            bottom: 48px;
+            z-index: 55;
+            display: flex;
+        }
+        #shelfView .koi-bind-fab[hidden] { display: none; }
         #shelfView .koi-bind-btn {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 30px;
-            padding: 5px 12px;
-            border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line-strong));
-            border-radius: 999px;
-            background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-            color: var(--accent);
+            width: 46px;
+            height: 46px;
+            padding: 0 0 2px;
+            border: 1px solid color-mix(in srgb, var(--accent) 74%, #1d1209);
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--on-accent);
+            box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 30%, transparent), 0 2px 4px rgba(35, 24, 15, .18);
             font-family: var(--ui);
-            font-size: 11.5px;
-            font-weight: 600;
-            line-height: 1.3;
-            letter-spacing: .04em;
+            font-size: 30px;
+            font-weight: 400;
+            line-height: 1;
         }
-        #shelfView .koi-bind-btn:active { background: color-mix(in srgb, var(--accent) 21%, var(--surface)); }
-        #shelfView .koi-bind-btn:disabled { opacity: .56; }
+        #shelfView .koi-bind-btn:active { background: color-mix(in srgb, var(--accent) 84%, #1d1209); transform: scale(.95); }
+        #shelfView .koi-bind-btn:disabled { opacity: .58; }
     `;
 
     const rootId = 'cmp-root';
@@ -748,7 +756,10 @@
         const available = currentTavernBindableMessages().length > 0;
         bar.hidden = !available;
         button.disabled = !available || koiChatBindBusy;
-        button.textContent = koiChatBindBusy ? '正在装订…' : '装订当前聊天';
+        button.textContent = koiChatBindBusy ? '…' : '+';
+        const label = koiChatBindBusy ? '正在装订当前聊天' : '装订当前聊天';
+        button.setAttribute('aria-label', label);
+        button.title = label;
     }
 
     async function handleKoiChatBindClick() {
