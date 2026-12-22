@@ -1483,6 +1483,59 @@ html[data-dividers="off"] .chapter-article hr { display: none; }
     font-size: 13px;
     line-height: 1.8;
 }
+.annotation-preview { margin: 10px 0 14px; }
+.annotation-preview-head { display: flex; align-items: center; gap: 8px; min-height: 18px; margin: 0 0 7px; }
+.annotation-kind {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    color: var(--accent);
+    font-family: var(--ui);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: .12em;
+}
+.annotation-kind.is-note { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.annotation-preview-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--fg-faint);
+    font-family: var(--ui);
+    font-size: 10.5px;
+    line-height: 1.6;
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.annotation-note-view {
+    max-height: 38vh;
+    margin: 0;
+    padding: 11px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--reader-font, var(--serif));
+    font-size: 15px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    -webkit-overflow-scrolling: touch;
+}
+.annotation-note-view.is-empty { color: var(--fg-faint); font-family: var(--ui); font-size: 12.5px; line-height: 1.8; }
+.annotation-editor-label {
+    display: block;
+    margin: 8px 0 0;
+    color: var(--fg-faint);
+    font-family: var(--ui);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+}
+.annotation-editor .edit-textarea { margin-top: 5px; }
 .edit-textarea {
     display: block;
     box-sizing: border-box;

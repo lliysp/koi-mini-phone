@@ -454,29 +454,40 @@
     <div id="versionsList" class="version-list"></div>
   </section>
 
-  <div id="annotToolbar" class="annot-toolbar" role="toolbar" aria-label="划线操作" hidden>
+  <div id="annotToolbar" class="annot-toolbar" role="toolbar" aria-label="选中文字操作" hidden>
     <div id="annotSelPreview" class="annot-sel-preview"></div>
     <div class="annot-actions">
-      <button id="annotBookmarkBtn" class="annot-action" type="button" aria-label="划为书签">书签</button>
-      <button id="annotNoteBtn" class="annot-action" type="button">备注</button>
-      <button id="annotEditBtn" class="annot-action" type="button">编辑</button>
+      <button id="annotBookmarkBtn" class="annot-action" type="button" aria-label="收藏选中文字（书签）">收藏</button>
+      <button id="annotEditBtn" class="annot-action" type="button" aria-label="编辑选中的正文">编辑</button>
+      <button id="annotNoteBtn" class="annot-action" type="button" aria-label="给选中文字写备注">备注</button>
       <button id="annotCancelBtn" class="annot-action quiet" type="button">取消</button>
     </div>
   </div>
 
   <div id="annotationMask" class="mask" hidden></div>
-  <section id="annotationSheet" class="sheet annotation-sheet" hidden aria-label="划线备注">
+  <section id="annotationSheet" class="sheet annotation-sheet" hidden aria-label="备注预览">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="sheet-head">
-      <h3 id="annotationSheetTitle">划线备注</h3>
-      <button id="annotationClose" class="icon-btn" type="button" aria-label="关闭划线备注">×</button>
+      <h3 id="annotationSheetTitle">备注预览</h3>
+      <button id="annotationClose" class="icon-btn" type="button" aria-label="关闭备注面板">×</button>
     </div>
     <blockquote id="annotationExcerpt" class="annotation-excerpt"></blockquote>
-    <textarea id="annotationNoteInput" class="edit-textarea" rows="4" placeholder="写点备注（可留空）…" aria-label="备注内容"></textarea>
+    <div id="annotationPreview" class="annotation-preview" hidden>
+      <div class="annotation-preview-head">
+        <span id="annotationKindBadge" class="annotation-kind">备注</span>
+        <span id="annotationMeta" class="annotation-preview-meta"></span>
+      </div>
+      <div id="annotationNoteView" class="annotation-note-view" aria-live="polite"></div>
+    </div>
+    <div id="annotationEditor" class="annotation-editor">
+      <label class="annotation-editor-label" for="annotationNoteInput">我的备注</label>
+      <textarea id="annotationNoteInput" class="edit-textarea" rows="4" placeholder="写下此刻的想法…" aria-label="备注内容"></textarea>
+    </div>
     <div class="sheet-actions">
       <button id="annotationDeleteBtn" class="plain-btn quiet" type="button" hidden>删除划线</button>
       <span class="sheet-actions-spacer"></span>
       <button id="annotationCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="annotationEditBtn" class="plain-btn" type="button" hidden>编辑备注</button>
       <button id="annotationSaveBtn" class="plain-btn primary" type="button">保存备注</button>
     </div>
   </section>
@@ -784,7 +795,7 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script src="st-import.js?v=42"></script>
-<script src="reader.js?v=42"></script>
+<script src="st-import.js?v=43"></script>
+<script src="reader.js?v=43"></script>
 </body>
 </html>

@@ -3,5 +3,5 @@
 window.__CHISU_MINI_PHONE_BASE__ = new URL('.', import.meta.url).href;
 
 import('./phone.js')
-    .then(() => console.info('[koi] 0.3.7 已载入'))
+    .then(() => console.info('[koi] 0.3.8 已载入'))
     .catch(error => console.error('[koi] 载入失败', error));
