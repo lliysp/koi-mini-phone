@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f0e6">
+  <title>尺素 · koi</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<div id="splashScreen" class="splash-screen" aria-hidden="true">
+  <img class="splash-logo" src="logo-full.webp" alt="" draggable="false">
+</div>
+<div id="app">
+
+  <!-- ══════════ 书架 ══════════ -->
+  <section id="shelfView" class="view">
+    <header class="shelf-head">
+      <div class="brand">
+        <button id="profileBtn" class="brand-avatar" type="button" aria-label="个人设置">
+          <img id="profileAvatarImg" alt="" hidden draggable="false">
+          <span id="profileAvatarFallback" aria-hidden="true">我</span>
+        </button>
+        <div>
+          <h1><span id="shelfBrandName" class="brand-name">尺素</span> <em>书架</em></h1>
+      <p id="shelfSub">酒馆当前聊天 · 把聊天读成长信</p>
+        </div>
+      </div>
+      <div class="shelf-actions">
+        <button id="batchGroupBtn" class="btn ghost" type="button" hidden>分组</button>
+        <button id="batchDeleteBtn" class="btn ghost" type="button" hidden disabled>删除所选</button>
+        <button id="shelfSearchBtn" class="shelf-icon-btn" type="button" aria-label="搜索书架">搜索</button>
+        <button id="shelfMenuBtn" class="shelf-icon-btn" type="button" aria-label="书架菜单" aria-haspopup="menu" aria-expanded="false">⋯</button>
+      </div>
+    </header>
+    <nav id="shelfMenu" class="shelf-popmenu" role="menu" aria-label="书架菜单" hidden>
+      <button id="shelfMenuSortBtn" class="shelf-popmenu-item" type="button" role="menuitem">排序</button>
+      <button id="shelfMenuNewGroupBtn" class="shelf-popmenu-item" type="button" role="menuitem">新建分组</button>
+      <button id="shelfMenuManageBtn" class="shelf-popmenu-item" type="button" role="menuitem">批量管理</button>
+    </nav>
+    <div id="shelfSearchPanel" class="shelf-search-panel" hidden>
+      <input id="shelfSearchInput" class="shelf-search-input" type="search" placeholder="搜索书名或作者…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索书名或作者">
+      <button id="shelfSearchClose" class="plain-btn" type="button">取消</button>
+    </div>
+    <nav id="groupTabs" class="group-tabs" aria-label="书架分组" hidden></nav>
+    <p id="shelfSearchEmpty" class="shelf-search-empty" hidden>没有找到匹配的书</p>
+
+    <div id="shelfEmpty" class="empty" hidden>
+      <img class="empty-logo" src="logo-full.webp" alt="" aria-hidden="true" draggable="false">
+      <h2>书架还是空的</h2>
+      <p>在酒馆里选一个有消息的角色聊天，<br>再点开尺素，就会自动把当前聊天装订成书。</p>
+    </div>
+
+    <div id="bookGrid" class="book-grid"></div>
+    <p id="shelfTip" class="shelf-tip">当前聊天只在本机浏览器装订，不会上传网络</p>
+    <input id="fileInput" type="file" accept="*/*" multiple hidden>
+    <input id="coverFileInput" type="file" accept="image/*" hidden>
+  </section>
+
+  <!-- ══════════ 阅读 ══════════ -->
+  <section id="readerView" class="view" hidden>
+    <div id="readerTopChrome" class="reader-chrome reader-top-chrome">
+      <header class="reader-top">
+        <button id="backBtn" class="rt-btn back" type="button" aria-label="返回书架"><span class="chev" aria-hidden="true">←</span><span class="rt-back-label">返回书架</span></button>
+        <div class="rt-title-wrap" hidden aria-hidden="true">
+          <div id="readerBookTitle" class="rt-title">书名</div>
+          <div id="readerChapterMini" class="rt-sub"></div>
+        </div>
+        <span class="rt-spacer" aria-hidden="true"></span>
+        <button id="versionTopBtn" class="rt-btn version-top" type="button" hidden>版本</button>
+        <button id="menuTopBtn" class="rt-btn menu-top" type="button" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">⋯</button>
+        <button id="bookmarkTopBtn" class="rt-btn bookmark" type="button" aria-label="添加书签" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.1L5.5 21V4.5a1 1 0 0 1 1-1z"/></svg>
+          <span>书签</span>
+        </button>
+      </header>
+      <div class="progress-track" hidden aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+    <div id="readerMenu" class="reader-menu" role="menu" aria-label="阅读菜单" hidden>
+      <button id="menuBookmarkBtn" class="reader-menu-item" type="button" role="menuitem">添加书签</button>
+      <button id="menuRenameChapterBtn" class="reader-menu-item" type="button" role="menuitem">重命名本章</button>
+      <button id="menuDeleteChapterBtn" class="reader-menu-item is-danger" type="button" role="menuitem">删除本章</button>
+      <button id="menuEditPageBtn" class="reader-menu-item" type="button" role="menuitem">编辑本页</button>
+      <button id="menuSearchBtn" class="reader-menu-item" type="button" role="menuitem">全文搜索</button>
+      <button id="menuExportBookBtn" class="reader-menu-item" type="button" role="menuitem">导出本书（.srbook）</button>
+    </div>
+
+    <main id="readerScroll" class="reader-scroll">
+      <article id="chapterArticle" class="chapter-article"></article>
+      <nav class="chapter-nav">
+        <button id="prevChapter" class="nav-btn" type="button">‹ 上一章</button>
+        <span id="chapterPos" class="nav-pos"></span>
+        <button id="nextChapter" class="nav-btn" type="button">下一章 ›</button>
+      </nav>
+      <div class="reader-end" aria-hidden="true"></div>
+    </main>
+
+    <main id="readerPaged" class="reader-paged" hidden>
+      <div id="pageViewport" class="page-viewport">
+        <div id="pageFlow" class="page-flow chapter-article"></div>
+        <div id="curlStage" class="curl-stage" hidden aria-hidden="true">
+          <div id="curlSheet" class="curl-sheet">
+            <div id="curlSheetContent" class="curl-sheet-content"></div>
+          </div>
+          <div class="curl-back-wrap"><div id="curlBack" class="curl-back"></div></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="readerCorners" class="reader-corners" aria-hidden="true">
+      <div class="corner corner-tl"><span id="cornerBookTitle"></span></div>
+      <div class="corner corner-tr">
+        <span id="cornerClock">--:--</span>
+        <span class="corner-battery"><span class="battery-shell"><i id="cornerBatteryFill"></i></span><span id="cornerBatteryText">--%</span></span>
+      </div>
+      <div class="corner corner-bl"><span id="cornerChapterTitle"></span></div>
+      <div class="corner corner-br"><span id="cornerProgress">0%</span></div>
+    </div>
+
+    <div id="searchJumpBar" class="search-jump-bar" hidden role="group" aria-label="搜索结果导航">
+      <button id="searchJumpPrev" class="sj-btn" type="button" aria-label="上一条搜索结果">‹</button>
+      <span id="searchJumpPos" class="sj-pos"></span>
+      <button id="searchJumpNext" class="sj-btn" type="button" aria-label="下一条搜索结果">›</button>
+      <button id="searchJumpClose" class="sj-close" type="button" aria-label="退出搜索导航">×</button>
+    </div>
+
+    <footer id="readerBottomChrome" class="reader-chrome reader-bottom-chrome">
+        <button id="settingsFab" class="chrome-btn chrome-settings" type="button" aria-label="阅读设置">设置</button>
+        <button id="prevChapterBar" class="chrome-btn" type="button">‹ 上一章</button>
+        <button id="nextChapterBar" class="chrome-btn" type="button">下一章 ›</button>
+        <button id="tocBtn" class="chrome-btn chrome-toc" type="button">目录</button>
+    </footer>
+  </section>
+
+  <!-- ══════════ 目录抽屉 ══════════ -->
+  <div id="tocMask" class="mask" hidden></div>
+  <aside id="tocDrawer" class="drawer" hidden aria-label="目录">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker">目录</div>
+        <div id="tocBookTitle" class="drawer-title">书名</div>
+      </div>
+      <button id="tocClose" class="icon-btn" type="button" aria-label="关闭目录">×</button>
+    </div>
+    <div id="tocCount" class="drawer-count"></div>
+    <nav class="drawer-tabs" id="tocTabs" role="tablist" aria-label="目录分类">
+      <button id="tocTabChapters" class="drawer-tab is-on" type="button" role="tab" aria-selected="true">目录</button>
+      <button id="tocTabBookmarks" class="drawer-tab" type="button" role="tab" aria-selected="false">书签<span id="tocTabBookmarkCount" class="drawer-tab-count"></span></button>
+    </nav>
+    <div class="toc-tools" id="tocTools">
+      <button id="tocMergeBtn" class="toc-tool-btn" type="button">合并章节</button>
+    </div>
+    <p id="tocMergeHint" class="toc-merge-hint" hidden>点选要合并的章节，所选内容会按书中顺序合成一章。</p>
+    <p id="tocLongPressHint" class="toc-merge-hint toc-longpress-hint">长按章节可重命名</p>
+    <section id="tocBookmarks" class="toc-bookmarks" hidden aria-label="书签">
+      <div class="toc-bookmarks-head"><span>书签</span><span id="tocBookmarksCount" class="toc-bookmarks-count"></span></div>
+      <button id="tocExportNotesBtn" class="plain-btn toc-export-notes-btn" type="button">导出划线笔记（Markdown）</button>
+      <ul id="tocBookmarkList" class="toc-bookmark-list"></ul>
+      <p id="tocBookmarksEmpty" class="toc-bookmarks-empty" hidden>还没有书签或划线。轻触正文中央唤起上下栏，右下角「⋯」里可以添加书签；或直接下滑一下添加位置书签。</p>
+      <div id="tocAnnotationsWrap" class="toc-annotations" hidden>
+        <div class="toc-bookmarks-head"><span>划线笔记</span><span id="tocAnnotationsCount" class="toc-bookmarks-count"></span></div>
+        <ul id="tocAnnotationList" class="toc-annotation-list"></ul>
+      </div>
+    </section>
+    <ol id="tocList" class="toc-list"></ol>
+    <div id="tocMergeBar" class="toc-merge-bar" hidden>
+      <span id="tocMergeCount" class="toc-merge-count">已选 0 章</span>
+      <div class="toc-merge-actions">
+        <button id="tocMergeCancel" class="mini-btn" type="button">取消</button>
+        <button id="tocMergeConfirm" class="mini-btn primary" type="button" disabled>合并所选</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════ 阅读设置 ══════════ -->
+  <div id="settingsMask" class="mask" hidden></div>
+  <section id="settingsSheet" class="sheet" hidden aria-label="阅读设置">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>阅读设置</h3>
+      <button id="settingsClose" class="icon-btn" type="button" aria-label="关闭设置">×</button>
+    </div>
+    <p class="settings-lead">按分类点开调整。只改外观和操作，不会改动正文。</p>
+
+    <details class="setting-section" data-setting-section="type" open>
+      <summary class="setting-section-head">
+        <span class="setting-section-title">排版与阅读</span>
+        <span class="setting-section-meta">字号 · 行距 · 字体 · 阅读方式</span>
+        <span class="setting-section-chev" aria-hidden="true">›</span>
+      </summary>
+      <div class="setting-section-body">
+    <div class="setting-group">
+      <div class="setting-label"><span>字号</span><span id="fontSizeVal" class="setting-val">18</span></div>
+      <input id="fontSizeRange" class="range" type="range" min="14" max="28" step="1" value="18">
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>行距</span><span id="lineHeightVal" class="setting-val">1.9</span></div>
+      <input id="lineHeightRange" class="range" type="range" min="1.5" max="2.4" step="0.1" value="1.9">
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>字体</span><span id="fontFileStatus" class="setting-tip">系统字体</span></div>
+      <div class="seg" id="fontSeg">
+        <button type="button" data-font="serif">宋体</button>
+        <button type="button" data-font="sans">黑体</button>
+        <button type="button" data-font="kai">楷体</button>
+        <button type="button" data-font="custom">自定义</button>
+      </div>
+      <div class="inline-tools">
+        <button id="fontUploadBtn" class="plain-btn" type="button">选择字体文件…</button>
+        <button id="fontRemoveBtn" class="plain-btn quiet" type="button" hidden>移除自定义字体</button>
+      </div>
+      <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>阅读方式</span></div>
+      <div class="seg seg-mode" id="modeSeg">
+        <button type="button" data-mode="scroll">上下滑动</button>
+        <button type="button" data-mode="slide">左右翻页</button>
+        <button type="button" data-mode="flip">仿真翻页</button>
+      </div>
+    </div>
+
+      </div>
+    </details>
+
+    <details class="setting-section" data-setting-section="theme">
+      <summary class="setting-section-head">
+        <span class="setting-section-title">主题与颜色</span>
+        <span class="setting-section-meta">主题 · 字体颜色 · 引号对白</span>
+        <span class="setting-section-chev" aria-hidden="true">›</span>
+      </summary>
+      <div class="setting-section-body">
+    <div class="setting-group">
+      <div class="setting-label"><span>主题</span></div>
+      <div class="theme-row" id="themeRow">
+        <button type="button" class="theme-chip paper" data-theme="paper"><span class="swatch"></span>米纸</button>
+        <button type="button" class="theme-chip white" data-theme="white"><span class="swatch"></span>纯白</button>
+        <button type="button" class="theme-chip dark" data-theme="dark"><span class="swatch"></span>夜间</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>字体颜色</span><span id="textColorVal" class="setting-tip">跟随主题</span></div>
+      <div class="color-row">
+        <button id="textColorReset" class="plain-btn" type="button">跟随主题</button>
+        <label class="color-pick">自定义<input id="textColorInput" type="color" value="#2e2924" aria-label="自定义字体颜色"></label>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>引号对白颜色</span><span id="dialogueColorVal" class="setting-tip">跟随主题</span></div>
+      <div class="color-row">
+        <button id="dialogueColorReset" class="plain-btn" type="button">跟随主题</button>
+        <label class="color-pick">自定义<input id="dialogueColorInput" type="color" value="#a8462f" aria-label="自定义引号对白颜色"></label>
+      </div>
+      <div class="setting-hint">引号里的文字用这个颜色；用户消息的强调色默认也跟随它（没自定义它时跟随「字体颜色」）。可在下方「用户消息样式…」里单独指定用户消息的强调色、底色和文字颜色。关闭「引号内对白变色」后引号文字回到字体颜色。</div>
+    </div>
+      </div>
+    </details>
+
+    <details class="setting-section" data-setting-section="display">
+      <summary class="setting-section-head">
+        <span class="setting-section-title">显示与样式</span>
+        <span class="setting-section-meta">显示 · 用户消息 · 版本 · 背景</span>
+        <span class="setting-section-chev" aria-hidden="true">›</span>
+      </summary>
+      <div class="setting-section-body">
+    <div class="setting-group">
+      <div class="setting-label"><span>阅读显示</span></div>
+      <div class="toggle-row">
+        <label class="toggle-line"><input id="dialogueColorToggle" type="checkbox" checked><span>引号内对白变色</span></label>
+          <label class="toggle-line"><input id="showUserToggle" type="checkbox" checked><span>显示用户消息</span></label>
+          <label class="toggle-line"><input id="showUserNameToggle" type="checkbox" checked><span>显示用户名字</span></label>
+          <label class="toggle-line"><input id="showDividersToggle" type="checkbox"><span>正文分割线（--- / *** / ___）</span></label>
+        </div>
+        <div class="setting-hint">关闭「显示用户消息」会隐藏全部；打开时可在每条用户消息旁单独隐藏；「显示用户名字」只控制旁注称呼；正文分割线默认不显示，勾选后才显示 Markdown 的 --- / *** / ___ 分隔线（不删原书数据）。</div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>折叠与版本样式</span><span class="setting-tip">用户消息折叠条 / 版本切换标记</span></div>
+      <div class="inline-tools">
+        <button id="markStyleOpenBtn" class="plain-btn" type="button">自定义样式…</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>用户消息样式</span><span id="meStyleSummary" class="setting-tip">跟随字体 / 引号颜色</span></div>
+      <div class="inline-tools">
+        <button id="meStyleOpenBtn" class="plain-btn" type="button">自定义样式…</button>
+      </div>
+<div class="setting-hint">单独调整「用户」的消息：强调色（名字 / 圆点）、左边线（颜色 / 粗细 / 线型）、底色与不透明度、文字颜色。不设置时仍跟随字体颜色与引号对白颜色。</div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><span>阅读背景</span><span id="bgFileStatus" class="setting-tip">主题底色</span></div>
+      <div class="inline-tools">
+        <button id="bgUploadBtn" class="plain-btn" type="button">选择背景图片…</button>
+        <button id="bgRemoveBtn" class="plain-btn quiet" type="button" hidden>恢复主题底色</button>
+      </div>
+      <input id="bgFileInput" type="file" accept="image/*" hidden>
+      <div id="bgStrengthGroup" class="setting-subgroup" hidden>
+        <div class="setting-label"><span>背景显露</span><span id="bgStrengthVal" class="setting-val">45%</span></div>
+        <input id="bgStrengthRange" class="range" type="range" min="10" max="100" step="5" value="45">
+      </div>
+    </div>
+
+      </div>
+    </details>
+
+    <details class="setting-section" data-setting-section="gesture">
+      <summary class="setting-section-head">
+        <span class="setting-section-title">手势与亮屏</span>
+        <span class="setting-section-meta">四边 · 下滑 · 音量键 · 亮屏</span>
+        <span class="setting-section-chev" aria-hidden="true">›</span>
+      </summary>
+      <div class="setting-section-body">
+    <div class="setting-group">
+      <div class="setting-label"><span>快捷手势</span><span class="setting-tip">点四边执行动作，点中央开关上下栏</span></div>
+      <div class="gesture-grid" id="tapZoneGrid">
+        <label>左侧<select id="tapLeftSelect" data-zone="left"></select></label>
+        <label>右侧<select id="tapRightSelect" data-zone="right"></select></label>
+        <label>上方<select id="tapTopSelect" data-zone="top"></select></label>
+        <label>下方<select id="tapBottomSelect" data-zone="bottom"></select></label>
+        <label class="gesture-wide">下滑<select id="swipeDownSelect" data-swipe="down"></select></label>
+      </div>
+      <div class="inline-tools">
+        <button id="tapSwapBtn" class="plain-btn" type="button">左右方向互换</button>
+        <button id="tapDisableBtn" class="plain-btn quiet" type="button">关闭四边点击</button>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-line"><input id="volumeKeysToggle" type="checkbox"><span>音量键翻页（音量− 下一页 / 音量＋ 上一页，仅 APK）</span></label>
+        <label class="toggle-line"><input id="keepScreenOnToggle" type="checkbox"><span>阅读时保持亮屏</span></label>
+      </div>
+      <p class="setting-hint">点四边执行所选动作；下滑默认添加或取消书签；轻触屏幕中央固定显示或收起上下栏。</p>
+    </div>
+      </div>
+    </details>
+
+    <button id="resetSettings" class="btn text reset-btn" type="button">恢复默认设置</button>
+  </section>
+
+  <div id="markStyleMask" class="mask" hidden></div>
+  <section id="markStyleSheet" class="sheet mark-style-sheet" hidden aria-label="折叠与版本样式">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>折叠与版本样式</h3>
+      <button id="markStyleClose" class="icon-btn" type="button" aria-label="关闭折叠与版本样式">×</button>
+    </div>
+    <div class="setting-hint">只改外观，不改正文。留空或恢复默认即可回到原样。</div>
+    <div class="setting-group">
+      <div class="setting-label"><span>用户消息折叠条</span></div>
+      <label class="profile-field-label" for="hiddenUserMarkInput">中间标记文字（留空 = 默认菱形）</label>
+      <input id="hiddenUserMarkInput" class="rename-input" type="text" maxlength="12" placeholder="留空 = 默认菱形" autocomplete="off" aria-label="折叠条中间标记文字">
+      <label class="profile-field-label" for="hiddenUserLineSelect">折叠线</label>
+      <select id="hiddenUserLineSelect" class="rename-input" aria-label="折叠线样式">
+        <option value="solid">细实线</option>
+        <option value="dashed">细虚线</option>
+        <option value="none">不显示线</option>
+      </select>
+      <div class="color-row">
+        <label class="toggle-line"><input id="hiddenUserColorUse" type="checkbox"><span>自定义颜色</span></label>
+        <label class="color-pick">颜色<input id="hiddenUserColorInput" type="color" value="#a8462f" aria-label="折叠条颜色"></label>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label"><span>版本切换</span></div>
+      <label class="profile-field-label" for="versionMarkInput">行内版本标记（可用 {current} / {total}）</label>
+      <input id="versionMarkInput" class="rename-input" type="text" maxlength="24" placeholder="⁂" autocomplete="off" aria-label="行内版本标记">
+      <label class="profile-field-label" for="versionTopTextInput">顶部按钮文字</label>
+      <input id="versionTopTextInput" class="rename-input" type="text" maxlength="12" placeholder="版本" autocomplete="off" aria-label="顶部版本按钮文字">
+      <div class="color-row">
+        <label class="toggle-line"><input id="versionColorUse" type="checkbox"><span>自定义颜色</span></label>
+        <label class="color-pick">颜色<input id="versionColorInput" type="color" value="#a8462f" aria-label="版本切换颜色"></label>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button id="markStyleResetBtn" class="plain-btn quiet" type="button">恢复默认</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="markStyleCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="markStyleSaveBtn" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="meStyleMask" class="mask" hidden></div>
+  <section id="meStyleSheet" class="sheet mark-style-sheet me-style-sheet" hidden aria-label="用户消息样式">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>用户消息样式</h3>
+      <button id="meStyleClose" class="icon-btn" type="button" aria-label="关闭用户消息样式">×</button>
+    </div>
+<div class="setting-hint">只改用户消息（「用户」的消息），不改角色正文和引号里的对白。不勾选/不改时沿用原来的颜色联动：强调色跟随引号颜色 → 字体颜色 → 主题；底色取强调色的 7% 淡染；文字跟随字体颜色。</div>
+    <div class="setting-group">
+      <div class="setting-label"><span>强调色</span><span class="setting-tip">名字 / 圆点</span></div>
+      <div class="color-row">
+        <label class="toggle-line"><input id="meAccentUse" type="checkbox"><span>自定义强调色</span></label>
+        <label class="color-pick">颜色<input id="meAccentInput" type="color" value="#a8462f" aria-label="用户消息强调色"></label>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label"><span>左边线</span><span class="setting-tip">默认跟随强调色</span></div>
+      <div class="color-row">
+        <label class="toggle-line"><input id="meLineUse" type="checkbox"><span>自定义颜色</span></label>
+        <label class="color-pick">颜色<input id="meLineColorInput" type="color" value="#a8462f" aria-label="用户消息左边线颜色"></label>
+      </div>
+      <div class="setting-label"><span>粗细</span><span id="meLineWidthVal" class="setting-val">2.5px</span></div>
+      <input id="meLineWidthRange" class="range" type="range" min="0" max="8" step="0.5" value="2.5" aria-label="用户消息左边线粗细">
+      <label class="profile-field-label" for="meLineStyleSelect">线型</label>
+      <select id="meLineStyleSelect" class="rename-input" aria-label="用户消息左边线线型">
+        <option value="solid">实线</option>
+        <option value="dashed">虚线</option>
+        <option value="dotted">点线</option>
+        <option value="none">不显示</option>
+      </select>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label"><span>底色</span></div>
+      <div class="color-row">
+        <label class="toggle-line"><input id="meBgUse" type="checkbox"><span>自定义底色</span></label>
+        <label class="color-pick">颜色<input id="meBgInput" type="color" value="#a8462f" aria-label="用户消息底色"></label>
+      </div>
+      <div class="setting-label"><span>底色不透明度</span><span id="meBgOpacityVal" class="setting-val">7%</span></div>
+      <input id="meBgOpacityRange" class="range" type="range" min="0" max="100" step="1" value="7" aria-label="用户消息底色不透明度">
+      <div class="setting-hint">0% = 全透明（不显示底色），100% = 实色；默认 7% 就是原来的淡染。自定义了底色时，也由这里的透明度决定深浅。</div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label"><span>文字颜色</span><span class="setting-tip">普通正文</span></div>
+      <div class="color-row">
+        <label class="toggle-line"><input id="meTextUse" type="checkbox"><span>自定义文字颜色</span></label>
+        <label class="color-pick">颜色<input id="meTextInput" type="color" value="#2e2924" aria-label="用户消息文字颜色"></label>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button id="meStyleResetBtn" class="plain-btn quiet" type="button">恢复默认</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="meStyleCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="meStyleSaveBtn" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="versionsMask" class="mask" hidden></div>
+  <section id="versionsSheet" class="sheet versions-sheet" hidden aria-label="切换版本">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>切换版本</h3>
+      <button id="versionsClose" class="icon-btn" type="button" aria-label="关闭版本切换">×</button>
+    </div>
+    <div id="versionsList" class="version-list"></div>
+  </section>
+
+  <div id="annotToolbar" class="annot-toolbar" role="toolbar" aria-label="划线操作" hidden>
+    <div id="annotSelPreview" class="annot-sel-preview"></div>
+    <div class="annot-actions">
+      <button id="annotBookmarkBtn" class="annot-action" type="button" aria-label="划为书签">书签</button>
+      <button id="annotNoteBtn" class="annot-action" type="button">备注</button>
+      <button id="annotEditBtn" class="annot-action" type="button">编辑</button>
+      <button id="annotCancelBtn" class="annot-action quiet" type="button">取消</button>
+    </div>
+  </div>
+
+  <div id="annotationMask" class="mask" hidden></div>
+  <section id="annotationSheet" class="sheet annotation-sheet" hidden aria-label="划线备注">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3 id="annotationSheetTitle">划线备注</h3>
+      <button id="annotationClose" class="icon-btn" type="button" aria-label="关闭划线备注">×</button>
+    </div>
+    <blockquote id="annotationExcerpt" class="annotation-excerpt"></blockquote>
+    <textarea id="annotationNoteInput" class="edit-textarea" rows="4" placeholder="写点备注（可留空）…" aria-label="备注内容"></textarea>
+    <div class="sheet-actions">
+      <button id="annotationDeleteBtn" class="plain-btn quiet" type="button" hidden>删除划线</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="annotationCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="annotationSaveBtn" class="plain-btn primary" type="button">保存备注</button>
+    </div>
+  </section>
+
+  <div id="editPageMask" class="mask" hidden></div>
+  <section id="editPageSheet" class="sheet edit-page-sheet" hidden aria-label="编辑本页">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>编辑本页</h3>
+      <button id="editPageClose" class="icon-btn" type="button" aria-label="关闭编辑本页">×</button>
+    </div>
+    <div id="editPageList" class="edit-page-list"></div>
+  </section>
+
+  <div id="editMask" class="mask" hidden></div>
+  <section id="editSheet" class="sheet edit-sheet" hidden aria-label="编辑正文">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>编辑正文</h3>
+      <button id="editClose" class="icon-btn" type="button" aria-label="关闭编辑正文">×</button>
+    </div>
+    <div id="editTargetLabel" class="edit-target-label"></div>
+    <textarea id="editTextInput" class="edit-textarea edit-textarea-body" rows="8" placeholder="正文…" aria-label="正文内容"></textarea>
+  <div class="sheet-actions">
+    <button id="editRestoreBtn" class="plain-btn quiet" type="button">恢复原文</button>
+    <button id="editDeleteBtn" class="plain-btn edit-delete-btn" type="button" aria-label="删除本段">删除本段</button>
+    <span class="sheet-actions-spacer"></span>
+      <button id="editCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="editSaveBtn" class="plain-btn primary" type="button">保存修改</button>
+    </div>
+  </section>
+
+  <div id="searchMask" class="mask" hidden></div>
+  <section id="searchSheet" class="sheet search-sheet" hidden aria-label="全文搜索">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>全文搜索</h3>
+      <button id="searchClose" class="icon-btn" type="button" aria-label="关闭全文搜索">×</button>
+    </div>
+    <div class="search-bar">
+      <input id="searchInput" class="search-input" type="search" placeholder="输入关键词搜索全书…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索关键词">
+      <label class="toggle-line search-scope"><input id="searchChapterOnly" type="checkbox"><span>只搜当前章</span></label>
+    </div>
+    <div id="searchMeta" class="search-meta">输入关键词搜索全书</div>
+    <div id="searchResults" class="search-results" role="list"></div>
+  </section>
+
+  <div id="renameMask" class="mask" hidden></div>
+  <section id="renameSheet" class="sheet rename-sheet" hidden aria-label="重命名书籍">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>重命名</h3>
+      <button id="renameClose" class="icon-btn" type="button" aria-label="关闭重命名">×</button>
+    </div>
+    <input id="renameInput" class="rename-input" type="text" maxlength="120" placeholder="书名" autocomplete="off" aria-label="新书名">
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="renameCancel" class="plain-btn" type="button">取消</button>
+      <button id="renameSave" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="filterMask" class="mask" hidden></div>
+  <section id="filterSheet" class="sheet filter-sheet" hidden aria-label="正文过滤规则">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>正文过滤规则</h3>
+      <button id="filterClose" class="icon-btn" type="button" aria-label="关闭过滤规则">×</button>
+    </div>
+    <div class="setting-hint">下面每条规则可单独启用或停用。在输入框里每行写一条新正则（不用写两侧斜杠；以 # 开头为注释），点「添加规则」保存为新的一条。装订聊天（导入，或从酒馆取当前聊天）时删除匹配到的文字；保存后对下一次装订/重新同步生效。</div>
+    <div id="filterRulesList" class="filter-rules-list"></div>
+    <textarea id="filterRegexInput" class="edit-textarea filter-textarea" rows="6" placeholder="例如：&#10;^\\[状态[:：].*$&#10;【面板】.*" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="自定义正文过滤正则"></textarea>
+    <div id="filterError" class="filter-error" hidden></div>
+    <div class="sheet-actions">
+      <button id="filterClearBtn" class="plain-btn quiet" type="button">清空全部</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="filterCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="filterSaveBtn" class="plain-btn primary" type="button">添加规则</button>
+    </div>
+  </section>
+
+  <div id="profileMask" class="mask" hidden></div>
+  <section id="profileSheet" class="sheet profile-sheet" hidden aria-label="个人设置">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>个人设置</h3>
+      <button id="profileClose" class="icon-btn" type="button" aria-label="关闭个人设置">×</button>
+    </div>
+    <div class="profile-avatar-row">
+      <div id="profileAvatarPreview" class="profile-avatar-preview">
+        <img id="profileAvatarPreviewImg" alt="" hidden draggable="false">
+        <span id="profileAvatarPreviewFallback" aria-hidden="true">我</span>
+      </div>
+      <div class="profile-avatar-actions">
+        <button id="profileAvatarChooseBtn" class="plain-btn" type="button">选择头像…</button>
+        <button id="profileAvatarRemoveBtn" class="plain-btn quiet" type="button" hidden>移除头像</button>
+        <input id="profileAvatarFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+    <label class="profile-field-label" for="profileNameInput">昵称</label>
+    <input id="profileNameInput" class="rename-input profile-name-input" type="text" maxlength="24" placeholder="给自己起个名字（可留空）" autocomplete="off" aria-label="昵称">
+    <button id="profileFilterBtn" class="profile-row-btn" type="button"><span>正文过滤规则</span><span aria-hidden="true">›</span></button>
+    <button id="profileChapterTitleRuleBtn" class="profile-row-btn" type="button"><span>章节名提取正则</span><span aria-hidden="true">›</span></button>
+    <button id="profileBackupBtn" class="profile-row-btn" type="button"><span>备份与恢复</span><span aria-hidden="true">›</span></button>
+    <div class="setting-hint">头像和昵称只保存在当前浏览器本地。选择头像后立即保存；昵称点「保存」生效。</div>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="profileCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="profileSaveBtn" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="sortMask" class="mask" hidden></div>
+  <section id="sortSheet" class="sheet sort-sheet" hidden aria-label="书架排序">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>书架排序</h3>
+      <button id="sortClose" class="icon-btn" type="button" aria-label="关闭排序">×</button>
+    </div>
+    <div id="sortOptions" class="sort-options">
+      <button class="sort-option" type="button" data-sort="recent">最近阅读</button>
+      <button class="sort-option" type="button" data-sort="added">最近导入</button>
+      <button class="sort-option" type="button" data-sort="title">书名</button>
+      <button class="sort-option" type="button" data-sort="author">作者</button>
+    </div>
+  </section>
+
+  <div id="groupMask" class="mask" hidden></div>
+  <section id="groupSheet" class="sheet group-sheet" hidden aria-label="书架分组">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>书架分组</h3>
+      <button id="groupClose" class="icon-btn" type="button" aria-label="关闭分组">×</button>
+    </div>
+    <div id="groupSelectedInfo" class="setting-hint"></div>
+    <div class="group-create-row">
+      <input id="groupNameInput" class="rename-input group-name-input" type="text" maxlength="30" placeholder="新分组名称" autocomplete="off" aria-label="分组名称">
+      <button id="groupNameSaveBtn" class="plain-btn" type="button">新建分组</button>
+    </div>
+    <div id="groupList" class="group-list"></div>
+    <button id="groupUngroupBtn" class="plain-btn quiet group-ungroup-btn" type="button">移出分组（未分组）</button>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="groupCancelBtn" class="plain-btn" type="button">取消</button>
+    </div>
+  </section>
+
+  <div id="renderRulesMask" class="mask" hidden></div>
+  <section id="renderRulesSheet" class="sheet render-rules-sheet" hidden aria-label="自定义渲染规则">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>自定义渲染规则</h3>
+      <button id="renderRulesClose" class="icon-btn" type="button" aria-label="关闭自定义渲染规则">×</button>
+    </div>
+    <div class="setting-hint">在酒馆的 Regex 扩展里，已启用、勾了「仅格式显示」并作用于用户输入/AI 回复的规则，会被 koi 自动采用到尺素的原文渲染上（不复制、不改写酒馆的设置；下次打开尺素时同步）。<br>这里还可管理尺素本地的自定义渲染规则：导入正则 JSON 或手动新增，findRegex / replaceString 在阅读时按顺序作用到原文上，结果渲染为自定义 HTML 并用白名单清洗（不执行脚本、事件或外部对象）。下面列表只显示本地规则，已采用的酒馆规则数量见上方摘要。</div>
+    <div id="renderRulesSummary" class="render-rules-summary">还没有导入自定义规则</div>
+    <div id="renderRulesList" class="render-rules-list"></div>
+    <input id="renderRulesFileInput" type="file" accept=".json,application/json" hidden>
+    <div class="inline-tools">
+      <button id="renderRulesAddBtn" class="plain-btn" type="button">新增正则</button>
+      <button id="renderRulesImportBtn" class="plain-btn" type="button">导入正则 JSON…</button>
+      <button id="renderRulesClearBtn" class="plain-btn quiet" type="button" hidden>清空规则</button>
+    </div>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="renderRulesDoneBtn" class="plain-btn" type="button">关闭</button>
+    </div>
+  </section>
+
+  <div id="renderRuleEditMask" class="mask" hidden></div>
+  <section id="renderRuleEditSheet" class="sheet render-rule-edit-sheet" hidden aria-label="新增正则">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3 id="renderRuleEditTitle">新增正则</h3>
+      <button id="renderRuleEditClose" class="icon-btn" type="button" aria-label="关闭正则编辑">×</button>
+    </div>
+    <label class="profile-field-label" for="renderRuleNameInput">名称（可留空）</label>
+    <input id="renderRuleNameInput" class="rename-input render-rule-name" type="text" maxlength="80" placeholder="例如：我的状态卡" autocomplete="off" aria-label="规则名称">
+    <label class="profile-field-label" for="renderRuleFindInput">查找正则 findRegex</label>
+    <textarea id="renderRuleFindInput" class="edit-textarea render-rule-find" rows="3" placeholder="/\\[卡片\\](.*?)\\n/g 或普通正则" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="查找正则"></textarea>
+    <label class="profile-field-label" for="renderRuleReplaceInput">替换内容 replaceString（可含 $1 和 HTML）</label>
+    <textarea id="renderRuleReplaceInput" class="edit-textarea render-rule-replace" rows="6" placeholder="<div style=&quot;...&quot;>$1</div>" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="替换内容"></textarea>
+    <label class="profile-field-label" for="renderRuleGroupSelect">所属分组（可随时移动）</label>
+    <select id="renderRuleGroupSelect" class="rename-input render-rule-group-select" aria-label="所属分组"></select>
+    <input id="renderRuleNewGroupInput" class="rename-input render-rule-new-group" type="text" maxlength="40" placeholder="新分组名称" autocomplete="off" aria-label="新分组名称" hidden>
+    <label class="toggle-line render-rule-enabled"><input id="renderRuleEnabledInput" type="checkbox" checked><span>启用这条规则</span></label>
+    <div class="render-rule-test-box">
+      <label class="profile-field-label" for="renderRuleTestInput">测试文本（粘贴一条聊天内容试试）</label>
+      <textarea id="renderRuleTestInput" class="edit-textarea render-rule-test-input" rows="4" placeholder="粘贴包含标记的文字，点「测试正则」看当前正则的匹配和清洗效果；未保存也能试。" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="正则测试文本"></textarea>
+      <div class="render-rule-test-actions">
+        <button id="renderRuleTestBtn" class="plain-btn" type="button">测试正则</button>
+        <span id="renderRuleTestStatus" class="render-rule-test-status" hidden></span>
+      </div>
+      <div id="renderRuleTestResult" class="render-rule-test-result" hidden></div>
+    </div>
+    <div id="renderRuleEditError" class="filter-error" hidden></div>
+    <div class="sheet-actions">
+      <button id="renderRuleDeleteBtn" class="plain-btn quiet" type="button" hidden>删除这条</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="renderRuleCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="renderRuleSaveBtn" class="plain-btn primary" type="button">保存规则</button>
+    </div>
+  </section>
+
+  <div id="chapterTitleRuleMask" class="mask" hidden></div>
+  <section id="chapterTitleRuleSheet" class="sheet chapter-title-rule-sheet" hidden aria-label="章节名提取正则">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>章节名提取正则</h3>
+      <button id="chapterTitleRuleClose" class="icon-btn" type="button" aria-label="关闭章节名提取正则">×</button>
+    </div>
+    <div class="setting-hint">对每章正文（标题行会还原成 ## 标题）运行，取第一个捕获组；没有捕获组就用整个匹配。默认值是之前的做法：取每章第一个 Markdown 标题 <code>^#{1,6}\s+(.+)$</code>。留空也使用默认。</div>
+    <input id="chapterTitleRegexInput" class="rename-input chapter-title-regex-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="^#{1,6}\s+(.+)$" aria-label="章节名提取正则">
+    <div id="chapterTitleRuleError" class="filter-error" hidden></div>
+    <div class="sheet-actions">
+      <button id="chapterTitleRuleResetBtn" class="plain-btn quiet" type="button">恢复默认</button>
+      <span class="sheet-actions-spacer"></span>
+      <button id="chapterTitleRuleCancelBtn" class="plain-btn" type="button">取消</button>
+      <button id="chapterTitleRuleSaveBtn" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="chapterRenameMask" class="mask" hidden></div>
+  <section id="chapterRenameSheet" class="sheet chapter-rename-sheet" hidden aria-label="重命名本章">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>重命名本章</h3>
+      <button id="chapterRenameClose" class="icon-btn" type="button" aria-label="关闭重命名本章">×</button>
+    </div>
+    <input id="chapterRenameInput" class="rename-input" type="text" maxlength="160" placeholder="章节名" autocomplete="off" aria-label="新章节名">
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="chapterRenameCancel" class="plain-btn" type="button">取消</button>
+      <button id="chapterRenameSave" class="plain-btn primary" type="button">保存</button>
+    </div>
+  </section>
+
+  <div id="chapterDeleteMask" class="mask" hidden></div>
+  <section id="chapterDeleteSheet" class="sheet chapter-delete-sheet" hidden aria-label="删除本章">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>删除本章？</h3>
+      <button id="chapterDeleteClose" class="icon-btn" type="button" aria-label="关闭删除本章">×</button>
+    </div>
+    <div id="chapterDeleteHint" class="setting-hint"></div>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="chapterDeleteCancel" class="plain-btn" type="button">取消</button>
+      <button id="chapterDeleteConfirm" class="plain-btn is-danger" type="button">删除本章</button>
+    </div>
+  </section>
+
+  <div id="backupMask" class="mask" hidden></div>
+  <section id="backupSheet" class="sheet backup-sheet" hidden aria-label="备份与恢复">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3>备份与恢复</h3>
+      <button id="backupClose" class="icon-btn" type="button" aria-label="关闭备份与恢复">×</button>
+    </div>
+    <div class="setting-hint">书、进度、书签、划线备注、设置和规则都只存在当前浏览器本地。清除站点数据或换设备前，可以先导出一份备份。<br>导出的备份是尺素通用格式，可以拿到尺素 APK 的「备份与恢复 → 从备份文件恢复…」里用；当前启用的酒馆显示正则也会一并带过去。</div>
+    <div id="storageUsageText" class="storage-usage">正在统计本地占用…</div>
+    <label class="toggle-line backup-include-assets"><input id="backupIncludeAssets" type="checkbox" checked><span>同时备份自定义字体、背景、头像和封面（文件更大）</span></label>
+    <div id="backupSummary" class="backup-summary"></div>
+    <button id="backupExportBtn" class="btn primary backup-btn" type="button">导出全部备份</button>
+    <button id="backupRestoreBtn" class="plain-btn backup-btn" type="button">从备份文件恢复…</button>
+    <input id="backupRestoreFile" type="file" accept=".json,.chisu,application/json" hidden>
+    <div id="backupRestorePreview" class="backup-restore-preview" hidden>
+      <div id="backupRestoreSummary" class="backup-summary"></div>
+      <div class="sheet-actions">
+        <span class="sheet-actions-spacer"></span>
+        <button id="backupRestoreCancel" class="plain-btn" type="button">取消</button>
+        <button id="backupRestoreConfirm" class="plain-btn primary" type="button">确认恢复</button>
+      </div>
+    </div>
+    <div class="setting-hint">恢复会覆盖备份里同名的书和设置，备份里没有的现有书会保留。恢复完成后页面会重新载入。</div>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="backupDoneBtn" class="plain-btn" type="button">关闭</button>
+    </div>
+  </section>
+
+  <div id="importOverlay" class="import-overlay" hidden role="status" aria-live="polite">
+    <div class="import-box">
+      <div class="import-title">正在导入</div>
+      <div id="importProgressText" class="import-text"></div>
+      <div class="import-progress"><i id="importProgressFill"></i></div>
+    </div>
+  </div>
+
+  <div id="importReportMask" class="mask" hidden></div>
+  <section id="importReportSheet" class="sheet import-report-sheet" hidden aria-label="导入结果">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3 id="importReportTitle">导入结果</h3>
+      <button id="importReportClose" class="icon-btn" type="button" aria-label="关闭导入结果">×</button>
+    </div>
+    <div id="importReportSummary" class="setting-hint"></div>
+    <ul id="importReportList" class="import-report-list"></ul>
+    <div class="sheet-actions">
+      <span class="sheet-actions-spacer"></span>
+      <button id="importReportDoneBtn" class="plain-btn primary" type="button">知道了</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script src="st-import.js?v=42"></script>
+<script src="reader.js?v=42"></script>
+</body>
+</html>

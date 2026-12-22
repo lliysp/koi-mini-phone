@@ -1,0 +1,290 @@
+/* 只用于 preview.html 的 Standalone 场景；不属于 SillyTavern 扩展。 */
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body.pv-body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #24352f;
+    color: #f2ead8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.pv-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(70% 68% at 82% 20%, rgba(207, 162, 100, .22) 0%, rgba(207, 162, 100, 0) 62%),
+        radial-gradient(55% 65% at 8% 82%, rgba(131, 166, 143, .17) 0%, rgba(131, 166, 143, 0) 69%),
+        linear-gradient(125deg, #1f2e29 0%, #2d423a 47%, #3c4a3d 100%);
+}
+
+body.pv-body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 5px);
+    mix-blend-mode: soft-light;
+}
+
+.pv-stage {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 32px 0 44px 6vw;
+}
+
+.pv-brandbar {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: rgba(248, 238, 218, .86);
+}
+
+.pv-mark {
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    font-size: 23px;
+    letter-spacing: .02em;
+}
+
+.pv-chip {
+    padding: 4px 9px 3px;
+    border: 1px solid rgba(247, 236, 214, .25);
+    border-radius: 999px;
+    color: rgba(247, 236, 214, .64);
+    font-size: 10px;
+    letter-spacing: .13em;
+}
+
+.pv-chat {
+    width: min(595px, calc(100vw - 42px));
+    margin-top: 50px;
+    overflow: hidden;
+    border-radius: 25px;
+    background: #faf5e9;
+    color: #39362d;
+    box-shadow:
+        0 40px 95px rgba(0, 0, 0, .39),
+        0 6px 18px rgba(0, 0, 0, .15),
+        0 0 0 1px rgba(255, 255, 255, .16);
+    transform: rotate(-.35deg);
+}
+
+.pv-chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 19px 23px 17px;
+    background: #f0e6d3;
+    border-bottom: 1px solid rgba(112, 92, 60, .13);
+}
+
+.pv-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #f6ecd4;
+    background: radial-gradient(circle at 31% 27%, #9e8860 0%, #6d684f 52%, #3c493d 100%);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .24);
+    font-family: "Kaiti SC", "KaiTi", "Songti SC", serif;
+    font-size: 17px;
+}
+
+.pv-chat-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pv-chat-title h1 {
+    margin: 0 0 3px;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .05em;
+}
+
+.pv-chat-title p {
+    margin: 0;
+    color: rgba(75, 64, 47, .56);
+    font-size: 10.5px;
+    letter-spacing: .07em;
+}
+
+.pv-chat-time {
+    color: rgba(75, 64, 47, .43);
+    font-family: Georgia, serif;
+    font-size: 11px;
+    letter-spacing: .06em;
+}
+
+.pv-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 27px 25px 23px;
+    background:
+        radial-gradient(90% 65% at 100% 0%, rgba(228, 200, 154, .22) 0%, transparent 74%),
+        #fbf6ea;
+}
+
+.pv-day {
+    align-self: center;
+    margin: 0 0 4px;
+    color: rgba(80, 68, 48, .4);
+    font-size: 10px;
+    letter-spacing: .13em;
+}
+
+.pv-msg {
+    max-width: 77%;
+    padding: 11px 15px 10px;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 15px;
+    line-height: 1.8;
+    letter-spacing: .015em;
+}
+
+.pv-msg--them {
+    align-self: flex-start;
+    border-radius: 15px 15px 15px 4px;
+    background: #ebe1cd;
+    color: #413c32;
+    box-shadow: inset 0 0 0 1px rgba(108, 85, 46, .055);
+}
+
+.pv-msg--me {
+    align-self: flex-end;
+    border-radius: 15px 15px 4px 15px;
+    background: #30473d;
+    color: #f7efdc;
+    box-shadow: 0 5px 13px rgba(41, 55, 45, .16);
+}
+
+.pv-composer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px 15px 24px;
+    background: #f3ebdb;
+    border-top: 1px solid rgba(112, 92, 60, .13);
+}
+
+.pv-composer-text {
+    flex: 1 1 auto;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(255, 252, 244, .8);
+    color: rgba(79, 67, 48, .47);
+    font-size: 12px;
+    letter-spacing: .03em;
+}
+
+.pv-send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    color: #f4ead4;
+    background: #3c5547;
+    font-family: Georgia, serif;
+    font-size: 19px;
+    line-height: 1;
+    transform: rotate(-15deg);
+}
+
+.pv-note {
+    width: min(420px, calc(100vw - 36px));
+    margin: 23px 0 0 5px;
+    color: rgba(244, 235, 215, .57);
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: .06em;
+}
+
+.pv-note strong {
+    display: block;
+    margin-bottom: 3px;
+    color: rgba(250, 240, 219, .84);
+    font-family: "Kaiti SC", "KaiTi", "Songti SC", serif;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: .08em;
+}
+
+.pv-try-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.pv-try-row a {
+    padding: 5px 10px 4px;
+    border: 1px solid rgba(248, 237, 214, .22);
+    border-radius: 7px;
+    color: rgba(249, 240, 220, .73);
+    font-size: 10px;
+    text-decoration: none;
+    letter-spacing: .05em;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.pv-try-row a:hover {
+    color: #fbf0d8;
+    border-color: rgba(248, 237, 214, .45);
+    background: rgba(255, 255, 255, .08);
+}
+
+.pv-scribble {
+    position: absolute;
+    left: 40%;
+    top: 49%;
+    width: 180px;
+    height: 90px;
+    opacity: .4;
+    pointer-events: none;
+}
+
+@media (max-width: 1050px) {
+    .pv-stage {
+        padding-left: 4vw;
+    }
+
+    .pv-chat {
+        width: min(525px, calc(100vw - 36px));
+    }
+}
+
+@media (max-width: 760px) {
+    .pv-stage {
+        padding: 24px 16px 50px;
+    }
+
+    .pv-chat {
+        width: 100%;
+        margin-top: 27px;
+    }
+
+    .pv-note {
+        margin-left: 3px;
+    }
+
+    .pv-msg {
+        max-width: 86%;
+    }
+}

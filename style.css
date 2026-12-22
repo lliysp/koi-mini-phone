@@ -1,0 +1,1250 @@
+/* 尺素小手机 · 试玩原型样式
+ * 只在 #cmp-root 内生效；不修改 SillyTavern 原生样式。
+ */
+
+#cmp-root {
+    --cmp-paper: #efe7d4;
+    --cmp-ink: #36342b;
+    --cmp-soft: rgba(61, 54, 42, .6);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 2147483647;
+    pointer-events: none;
+    color: var(--cmp-ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cmp-root * {
+    box-sizing: border-box;
+}
+
+#cmp-root button {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    margin: 0;
+    padding: 0;
+    text-align: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cmp-root button:focus-visible {
+    outline: 2px solid #a14b36;
+    outline-offset: 2px;
+}
+
+#cmp-root .cmp-ball {
+    position: absolute;
+    right: 24px;
+    bottom: 20px;
+    z-index: 6;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--sa-accent, #a45050);
+    background: transparent;
+    border: 1px solid currentColor;
+    box-shadow: none;
+    opacity: .7;
+    transition: transform .18s ease, background .2s ease, opacity .2s ease;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#cmp-root .cmp-ball svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+}
+
+#cmp-root .cmp-ball:hover {
+    opacity: 1;
+    background: rgba(var(--sa-accent-rgb, 164, 80, 80), .11);
+}
+
+#cmp-root .cmp-ball:active {
+    transform: scale(.94);
+}
+
+#cmp-root .cmp-ball.is-dragging {
+    cursor: grabbing;
+    transition: none;
+    opacity: 1;
+    transform: scale(1.06);
+    background: rgba(var(--sa-accent-rgb, 164, 80, 80), .13);
+}
+
+#cmp-root .cmp-ball.is-dragging::after {
+    opacity: 0;
+}
+
+#cmp-root .cmp-ball::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+}
+
+#cmp-root .cmp-ball::after {
+    content: attr(data-tip);
+    position: absolute;
+    right: calc(100% + 11px);
+    top: 50%;
+    padding: 5px 9px 4px;
+    border-radius: 7px;
+    background: rgba(35, 34, 29, .88);
+    color: #f5ecd8;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: .09em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-50%) translateX(4px);
+    pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+}
+
+#cmp-root .cmp-ball:hover::after,
+#cmp-root .cmp-ball:focus-visible::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+#cmp-root[data-open="true"] .cmp-ball {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* ── 小手机本体 ─────────────────────────────────────────── */
+
+#cmp-root .cmp-phone {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 334px;
+    height: min(656px, calc(100vh - 16px));
+    height: min(656px, calc(100dvh - 16px));
+    z-index: 4;
+    pointer-events: auto;
+    padding: 9px;
+    border-radius: 46px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: linear-gradient(145deg, #333532 0%, #171817 53%, #252823 100%);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .05),
+        inset 0 0 0 3px rgba(0, 0, 0, .22),
+        0 28px 72px rgba(15, 18, 15, .45),
+        0 4px 12px rgba(15, 18, 15, .22);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(.77);
+    transform-origin: 50% 100%;
+    transition: transform .38s cubic-bezier(.2, .82, .2, 1), opacity .25s ease, visibility .38s;
+}
+
+#cmp-root[data-open="true"] .cmp-phone {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+#cmp-root .cmp-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 37px;
+    background: var(--cmp-paper);
+    box-shadow: inset 0 0 0 1px rgba(60, 47, 29, .1);
+}
+
+#cmp-root .cmp-island {
+    position: absolute;
+    left: 50%;
+    top: 13px;
+    z-index: 45;
+    width: 61px;
+    height: 16px;
+    border-radius: 999px;
+    background: #151614;
+    border: 0;
+    padding: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .045), 0 1px 1px rgba(0, 0, 0, .25);
+    transform: translateX(-50%);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background .15s ease, transform .12s ease;
+}
+
+#cmp-root .cmp-island::before {
+    content: "";
+    position: absolute;
+    inset: -7px -10px;
+    border-radius: 999px;
+}
+
+#cmp-root .cmp-island:hover {
+    background: #0c0e0c;
+}
+
+#cmp-root .cmp-island:active {
+    transform: translateX(-50%) scale(.94);
+}
+
+#cmp-root .cmp-statusbar {
+    flex: 0 0 30px;
+    height: 30px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 11px 20px 0 22px;
+    position: relative;
+    z-index: 5;
+    color: rgba(51, 47, 38, .8);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: .04em;
+    pointer-events: none;
+}
+
+#cmp-root .cmp-statusbar__time {
+    padding-top: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+#cmp-root .cmp-statusbar__right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#cmp-root .cmp-statusbar__right svg {
+    display: block;
+    height: 11px;
+    width: auto;
+}
+
+#cmp-root .cmp-apps {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#cmp-root .cmp-app {
+    position: absolute;
+    inset: 0;
+    display: none;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#cmp-root[data-app="home"] .cmp-app--home { display: flex; }
+#cmp-root[data-app="minesweeper"] .cmp-app--sweep { display: flex; }
+#cmp-root[data-app="chisu"] .cmp-app--chisu { display: block; }
+#cmp-root[data-app="sudoku"] .cmp-app--sudoku { display: flex; }
+
+#cmp-root .cmp-homebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 23px;
+    padding: 0;
+    background: transparent;
+}
+
+#cmp-root .cmp-homebar__grip {
+    display: block;
+    width: 102px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(39, 34, 26, .42);
+    transition: background .15s ease, transform .15s ease;
+}
+
+#cmp-root .cmp-homebar:hover .cmp-homebar__grip {
+    background: rgba(39, 34, 26, .68);
+    transform: scaleX(1.06);
+}
+
+/* ── 桌面 ─────────────────────────────────────────────── */
+
+#cmp-root .cmp-app--home {
+    flex-direction: column;
+    padding: 21px 22px 35px;
+    overflow: hidden;
+    color: var(--cmp-ink);
+    background:
+        radial-gradient(120% 90% at 82% 0%, #fbf5e9 0%, #f0e8d6 50%, #e9dfc8 100%);
+}
+
+#cmp-root .cmp-home-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#cmp-root .cmp-home-copy {
+    position: relative;
+    z-index: 1;
+}
+
+#cmp-root .cmp-home-date {
+    margin: 0;
+    color: rgba(63, 52, 36, .64);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .08em;
+}
+
+#cmp-root .cmp-home-clock {
+    margin: 4px 0 8px;
+    color: #34322b;
+    font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+}
+
+#cmp-root .cmp-home-motto {
+    margin: 0;
+    color: rgba(54, 47, 36, .8);
+    font-family: "Kaiti SC", "KaiTi", "STKaiti", "FangSong", "Songti SC", serif;
+    font-size: 15px;
+    letter-spacing: .05em;
+}
+
+#cmp-root .cmp-home-apps {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 10px;
+    row-gap: 19px;
+    margin-top: 55px;
+}
+
+#cmp-root .cmp-appicon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 1px 0 3px;
+    border-radius: 18px;
+    transition: transform .16s ease;
+}
+
+#cmp-root .cmp-appicon:hover {
+    transform: translateY(-2px);
+}
+
+#cmp-root .cmp-appicon:active {
+    transform: translateY(0) scale(.97);
+}
+
+#cmp-root .cmp-appicon__tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(61, 50, 31, .15);
+    box-shadow: 0 8px 18px rgba(68, 54, 29, .16), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+#cmp-root .cmp-appicon__tile--chisu {
+    background: linear-gradient(145deg, #f9f2e2 0%, #ead9b9 100%);
+    color: #363c34;
+}
+
+#cmp-root .cmp-chisu-icon-glyph {
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+    transform: translateY(-1px);
+}
+
+#cmp-root .cmp-chisu-icon-seal {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    background: #a24a35;
+    color: #faead5;
+    font-family: "Songti SC", "STSong", serif;
+    font-size: 10px;
+    line-height: 1;
+    opacity: .93;
+}
+
+#cmp-root .cmp-appicon__tile--sweep {
+    background: #bdbdbd;
+    border-color: #8f8f8d;
+    border-radius: 14px;
+    box-shadow: inset 2px 2px 0 #fafafa, inset -2px -2px 0 #7d7d7d, 0 8px 16px rgba(54, 46, 31, .17);
+}
+
+#cmp-root .cmp-appicon__tile--sudoku {
+    background: #f6f0e3;
+}
+
+#cmp-root .cmp-mini-sweep-svg,
+#cmp-root .cmp-mini-sudoku-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+#cmp-root .cmp-appicon__name {
+    color: #403c32;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .06em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+#cmp-root .cmp-home-foot {
+    position: absolute;
+    right: 0;
+    bottom: 37px;
+    left: 0;
+    z-index: 1;
+    margin: 0;
+    color: rgba(70, 61, 45, .52);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .2em;
+    text-align: center;
+}
+
+/* ── 经典扫雷 ───────────────────────────────────────── */
+
+#cmp-root .cmp-app--sweep {
+    flex-direction: column;
+    padding: 7px 5px 28px;
+    color: #111;
+    background: #c0c0c0;
+    font-family: Tahoma, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+#cmp-root .cmp-sweep-head {
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    margin-bottom: 4px;
+    padding: 0 1px 0 0;
+}
+
+#cmp-root .cmp-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    color: #1d1e19;
+    border-radius: 7px;
+    transition: background .13s ease;
+}
+
+#cmp-root .cmp-back svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+}
+
+#cmp-root .cmp-back:hover {
+    background: rgba(0, 0, 0, .09);
+}
+
+#cmp-root .cmp-sweep-head h2 {
+    margin: 0;
+    color: #161714;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .09em;
+}
+
+#cmp-root .cmp-sweep-tag {
+    margin-left: auto;
+    padding: 2px 6px 2px;
+    color: #3e3e3e;
+    background: #cacaca;
+    border: 1px solid #8a8a8a;
+    box-shadow: inset 1px 1px 0 #efefef;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: .12em;
+}
+
+#cmp-root .cmp-sweep-modes {
+    flex: 0 0 auto;
+    display: flex;
+    margin: 0 0 7px;
+    padding: 2px;
+    background: #b7b7b7;
+    border: 1px solid #8e8e8e;
+    box-shadow: inset 1px 1px 0 #e8e8e8, inset -1px -1px 0 #7c7c7c;
+}
+
+#cmp-root .cmp-mode {
+    flex: 1 1 0;
+    padding: 4px 0 3px;
+    color: #242424;
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    text-align: center;
+    transition: background .12s ease;
+}
+
+#cmp-root .cmp-mode:hover:not(.is-active) {
+    background: rgba(255, 255, 255, .24);
+}
+
+#cmp-root .cmp-mode.is-active {
+    color: #2d2115;
+    background: #d9c9aa;
+    border-color: #927e62;
+    box-shadow: inset 1px 1px 0 #f3e9d7, inset -1px -1px 0 #998866;
+}
+
+#cmp-root .cmp-sweep-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 7px;
+}
+
+#cmp-root .cmp-sweep-toolbar__label {
+    flex: 0 0 38px;
+    width: 38px;
+    padding-left: 1px;
+    color: #303030;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px;
+    line-height: 1.35;
+    letter-spacing: .04em;
+}
+
+#cmp-root .cmp-clickmode {
+    flex: 1 1 0;
+    padding: 4px 0 3px;
+    color: #242424;
+    background: #b9b9b9;
+    border: 1px solid #8a8a8a;
+    box-shadow: inset 1px 1px 0 #e8e8e8, inset -1px -1px 0 #7c7c7c;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .1em;
+    text-align: center;
+    transition: background .12s ease;
+}
+
+#cmp-root .cmp-clickmode:hover:not(.is-active) {
+    background: #c5c5c5;
+}
+
+#cmp-root .cmp-clickmode.is-active {
+    color: #2d2115;
+    background: #d9c9aa;
+    border-color: #927e62;
+    box-shadow: inset 1px 1px 0 #f3e9d7, inset -1px -1px 0 #998866;
+}
+
+#cmp-root[data-sweep-mode="flag"] .cmp-clickmode.is-active {
+    color: #57271e;
+    background: #dfb8a7;
+    border-color: #9f654f;
+    box-shadow: inset 1px 1px 0 #f7e4d6, inset -1px -1px 0 #a16d58;
+}
+
+#cmp-root .cmp-sweep-panel {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#cmp-root .cmp-sweep-ledrow {
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 54px;
+    margin-bottom: 8px;
+    padding: 5px 13px;
+    background: #bdbdbd;
+    border: 1px solid #888;
+    box-shadow: inset 2px 2px 0 #777, inset -2px -2px 0 #f8f8f8;
+}
+
+#cmp-root .cmp-led {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 35px;
+    padding: 2px 5px 1px;
+    color: #ff3226;
+    background: #1e1e1e;
+    border: 1px solid #4f4f4f;
+    box-shadow: inset 1px 1px 2px #000, 0 1px 0 #f6f6f6;
+    font-family: "Consolas", "Lucida Console", "Courier New", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .055em;
+    text-shadow: 0 0 6px rgba(255, 44, 35, .52);
+    font-variant-numeric: tabular-nums;
+}
+
+#cmp-root .cmp-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: #c0c0c0;
+    border: 1px solid #7c7c7c;
+    box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #7d7d7d;
+}
+
+#cmp-root .cmp-face:active {
+    box-shadow: inset 2px 2px 0 #7c7c7c, inset -2px -2px 0 #fff;
+}
+
+#cmp-root .cmp-face svg {
+    display: block;
+    width: 33px;
+    height: 33px;
+}
+
+#cmp-root .cmp-board-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 1px 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #868686 #c0c0c0;
+}
+
+#cmp-root .cmp-board {
+    display: grid;
+    width: max-content;
+    margin: 0 auto;
+    padding: 3px;
+    background: #c0c0c0;
+    border-top: 2px solid #7b7b7b;
+    border-left: 2px solid #7b7b7b;
+    border-right: 2px solid #fafafa;
+    border-bottom: 2px solid #fafafa;
+    user-select: none;
+}
+
+#cmp-root .cmp-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--cell);
+    height: var(--cell);
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    color: #000;
+    background: #c0c0c0;
+    border: 1px solid #838383;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 #fcfcfc, inset -2px -2px 0 #7c7c7c;
+    font-family: Tahoma, "Microsoft YaHei", sans-serif;
+    font-size: calc(var(--cell) * .62);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    user-select: none;
+    cursor: default;
+}
+
+#cmp-root .cmp-cell:not(.is-revealed):hover {
+    background: #c9c9c9;
+}
+
+#cmp-root .cmp-cell:not(.is-revealed):active {
+    box-shadow: inset 2px 2px 0 #7c7c7c, inset -2px -2px 0 #fcfcfc;
+}
+
+#cmp-root .cmp-cell.is-revealed {
+    border-color: #8a8a8a;
+    box-shadow: none;
+}
+
+#cmp-root .cmp-cell[data-n="1"] { color: #0000ff; }
+#cmp-root .cmp-cell[data-n="2"] { color: #008000; }
+#cmp-root .cmp-cell[data-n="3"] { color: #ff0000; }
+#cmp-root .cmp-cell[data-n="4"] { color: #000080; }
+#cmp-root .cmp-cell[data-n="5"] { color: #800000; }
+#cmp-root .cmp-cell[data-n="6"] { color: #008080; }
+#cmp-root .cmp-cell[data-n="7"] { color: #000000; }
+#cmp-root .cmp-cell[data-n="8"] { color: #808080; }
+
+/* 三档统一：干净的 1px 分格 + 低噪声面板，数字放大、颜色压一点。 */
+#cmp-root .cmp-board {
+    gap: 1px;
+    background: #969696;
+    padding: 0;
+    border: 0;
+}
+
+#cmp-root .cmp-cell {
+    border: 0;
+    background: #c6c6c6;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .54);
+    font-family: "Tahoma", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: calc(var(--cell) * .7);
+    font-weight: 700;
+}
+
+#cmp-root .cmp-cell:not(.is-revealed):hover {
+    background: #cecece;
+}
+
+#cmp-root .cmp-cell:not(.is-revealed):active {
+    background: #b5b5b5;
+    box-shadow: none;
+}
+
+#cmp-root .cmp-cell.is-revealed {
+    border: 0;
+    background: #d8d8d8;
+    box-shadow: none;
+}
+
+#cmp-root .cmp-cell[data-n="1"] { color: #1d4f91; }
+#cmp-root .cmp-cell[data-n="2"] { color: #1b7649; }
+#cmp-root .cmp-cell[data-n="3"] { color: #ad2a22; }
+#cmp-root .cmp-cell[data-n="4"] { color: #3d3a8d; }
+#cmp-root .cmp-cell[data-n="5"] { color: #7a3030; }
+#cmp-root .cmp-cell[data-n="6"] { color: #136873; }
+#cmp-root .cmp-cell[data-n="7"] { color: #202020; }
+#cmp-root .cmp-cell[data-n="8"] { color: #62666b; }
+
+#cmp-root .cmp-cell.is-exploded {
+    background: #ff3b30;
+    border-color: #8f1a18;
+}
+
+#cmp-root .cmp-cell.is-wrong {
+    color: #111;
+}
+
+#cmp-root .cmp-wrong-x {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d72c1e;
+    font-family: Arial, sans-serif;
+    font-size: calc(var(--cell) * .93);
+    font-weight: 900;
+    line-height: 1;
+    transform: translate(-5%, -4%);
+    text-shadow: 0 0 2px rgba(255, 255, 255, .86);
+}
+
+#cmp-root .cmp-flag {
+    display: block;
+    width: 76%;
+    height: 76%;
+}
+
+#cmp-root .cmp-mine {
+    display: block;
+    width: 78%;
+    height: 78%;
+    color: #101010;
+}
+
+#cmp-root .cmp-sweep-foot {
+    flex: 0 0 auto;
+    min-height: 23px;
+    padding: 5px 0 0;
+    color: #303030;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: .055em;
+    text-align: center;
+    opacity: .78;
+}
+
+#cmp-root .cmp-sweep-foot.is-win {
+    color: #19582b;
+    font-weight: 700;
+    opacity: 1;
+}
+
+#cmp-root .cmp-sweep-foot.is-loss {
+    color: #922c27;
+    font-weight: 600;
+    opacity: 1;
+}
+
+/* ── 尺素（复用现有 reader.html） ─────────────────────── */
+
+#cmp-root .cmp-app--chisu {
+    overflow: hidden;
+    background: #f5f0e6;
+}
+
+#cmp-root .cmp-chisu-frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #f5f0e6;
+    opacity: 0;
+    transition: opacity .22s ease;
+}
+
+#cmp-root .cmp-app--chisu.is-loaded .cmp-chisu-frame {
+    opacity: 1;
+}
+
+#cmp-root .cmp-chisu-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #776c5a;
+    font-family: "Kaiti SC", "KaiTi", "Songti SC", serif;
+    font-size: 14px;
+    letter-spacing: .1em;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s;
+}
+
+#cmp-root .cmp-app--chisu.is-loaded .cmp-chisu-loader {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* ── 数独 ───────────────────────────────────────────── */
+
+#cmp-root .cmp-app--sudoku {
+    flex-direction: column;
+    padding: 6px 8px 28px;
+    color: #373327;
+    background: radial-gradient(122% 95% at 82% 0%, #fbf5e8 0%, #eee3cc 100%);
+    font-family: "Tahoma", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+#cmp-root .cmp-sudoku-head {
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding-right: 1px;
+}
+
+#cmp-root .cmp-sudoku-head h2 {
+    margin: 0;
+    color: #312b20;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .16em;
+}
+
+#cmp-root .cmp-sudoku-progress {
+    margin-left: auto;
+    color: rgba(57, 49, 36, .63);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .03em;
+    font-variant-numeric: tabular-nums;
+}
+
+#cmp-root .cmp-sudoku-modes {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 3px;
+    margin: 0 0 5px;
+    padding: 2px;
+    border: 1px solid rgba(83, 68, 44, .28);
+    border-radius: 10px;
+    background: rgba(104, 85, 55, .11);
+}
+
+#cmp-root .cmp-sudoku-mode {
+    flex: 1 1 0;
+    padding: 4px 0;
+    color: #625640;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    text-align: center;
+    transition: background .12s ease, color .12s ease;
+}
+
+#cmp-root .cmp-sudoku-mode:hover:not(.is-active) {
+    background: rgba(255, 250, 240, .4);
+}
+
+#cmp-root .cmp-sudoku-mode.is-active {
+    color: #392d1e;
+    background: #fbf2df;
+    border-color: rgba(117, 90, 51, .35);
+    box-shadow: 0 1px 2px rgba(71, 52, 24, .13), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+#cmp-root .cmp-sudoku-meta {
+    flex: 0 0 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    margin-bottom: 3px;
+}
+
+#cmp-root .cmp-sudoku-new {
+    padding: 3px 9px;
+    color: #554832;
+    background: rgba(255, 249, 236, .55);
+    border: 1px solid rgba(86, 68, 42, .31);
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .04em;
+    transition: background .12s ease;
+}
+
+#cmp-root .cmp-sudoku-new:hover {
+    background: #fcf4e4;
+}
+
+#cmp-root .cmp-sudoku-new:active {
+    background: #eadcc1;
+}
+
+#cmp-root .cmp-sudoku-meta__hint {
+    color: rgba(75, 63, 44, .42);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: .12em;
+}
+
+#cmp-root .cmp-sudoku-timer {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: rgba(76, 64, 47, .62);
+    font-size: 10px;
+    letter-spacing: .04em;
+}
+
+#cmp-root .cmp-sudoku-timer b {
+    color: #453c2f;
+    font-family: "Consolas", "Lucida Console", "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#cmp-root .cmp-sudoku-board-wrap {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    margin: 0 0 4px;
+}
+
+#cmp-root .cmp-sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(9, 1fr);
+    width: min(292px, 100%);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #fcf7eb;
+    border: 2px solid #655846;
+    border-radius: 5px;
+    box-shadow: 0 7px 16px rgba(82, 61, 31, .16), 0 1px 2px rgba(82, 61, 31, .12);
+    user-select: none;
+}
+
+#cmp-root .cmp-sudoku-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    color: #2c6772;
+    background: #fcf7eb;
+    border: 0;
+    border-right: 1px solid #d2c6af;
+    border-bottom: 1px solid #d2c6af;
+    border-radius: 0;
+    box-shadow: none;
+    font-family: "Tahoma", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    transition: background .1s ease, color .1s ease;
+}
+
+#cmp-root .cmp-sudoku-cell.is-given {
+    color: #2e2b24;
+    font-weight: 700;
+}
+
+#cmp-root .cmp-sudoku-cell.is-box-right {
+    border-right: 2px solid #82725c;
+}
+
+#cmp-root .cmp-sudoku-cell.is-box-bottom {
+    border-bottom: 2px solid #82725c;
+}
+
+#cmp-root .cmp-sudoku-cell.is-last-col {
+    border-right: 0;
+}
+
+#cmp-root .cmp-sudoku-cell.is-last-row {
+    border-bottom: 0;
+}
+
+#cmp-root .cmp-sudoku-cell:hover:not(.is-selected):not(.is-conflict) {
+    background: #f6ecd8;
+}
+
+#cmp-root .cmp-sudoku-cell.is-peer {
+    background: #f5ecd9;
+}
+
+#cmp-root .cmp-sudoku-cell.is-same {
+    color: #2b5b55;
+    background: #e8efdf;
+}
+
+#cmp-root .cmp-sudoku-cell.is-selected {
+    position: relative;
+    z-index: 2;
+    color: #294f57;
+    background: #f1dfba;
+    box-shadow: inset 0 0 0 2px #a07b42;
+}
+
+#cmp-root .cmp-sudoku-cell.is-selected.is-given {
+    color: #2d2518;
+}
+
+#cmp-root .cmp-sudoku-cell.is-conflict {
+    color: #ae3d30;
+    background: #f7ded4;
+}
+
+#cmp-root .cmp-sudoku-cell.is-conflict.is-selected {
+    color: #a3362a;
+    background: #f4d3c6;
+}
+
+#cmp-root .cmp-sudoku-foot {
+    flex: 0 0 18px;
+    height: 18px;
+    overflow: hidden;
+    color: rgba(76, 64, 47, .62);
+    font-size: 10px;
+    line-height: 18px;
+    letter-spacing: .02em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#cmp-root .cmp-sudoku-foot.is-warn {
+    color: #a6493c;
+}
+
+#cmp-root .cmp-sudoku-foot.is-win {
+    color: #37644d;
+    font-weight: 650;
+}
+
+#cmp-root .cmp-sudoku-pad {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 2px;
+}
+
+#cmp-root .cmp-sudoku-key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0;
+    color: #36332a;
+    background: rgba(255, 251, 241, .76);
+    border: 1px solid rgba(94, 74, 45, .29);
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 1px 1px rgba(75, 56, 30, .1);
+    font-family: "Tahoma", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    transition: background .1s ease, transform .1s ease;
+}
+
+#cmp-root .cmp-sudoku-key:hover {
+    background: #fff7e5;
+}
+
+#cmp-root .cmp-sudoku-key:active {
+    background: #ecdfc5;
+    transform: translateY(1px);
+}
+
+#cmp-root .cmp-sudoku-key:disabled {
+    cursor: default;
+    opacity: .45;
+    transform: none;
+}
+
+#cmp-root .cmp-sudoku-key--erase {
+    color: #665b49;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+/* ── 小屏 / 降动效 ─────────────────────────────────── */
+
+@media (max-width: 430px) {
+    #cmp-root .cmp-phone {
+        width: min(334px, calc(100vw - 20px));
+        padding: 7px;
+        border-radius: 42px;
+    }
+
+    #cmp-root .cmp-screen {
+        border-radius: 34px;
+    }
+
+    #cmp-root .cmp-ball {
+        right: 16px;
+        bottom: 15px;
+        width: 32px;
+        height: 32px;
+    }
+
+    #cmp-root .cmp-ball svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    #cmp-root .cmp-ball::after {
+        display: none;
+    }
+
+    #cmp-root .cmp-home-clock {
+        font-size: 56px;
+    }
+
+    #cmp-root .cmp-home-apps {
+        margin-top: 44px;
+    }
+}
+
+@media (max-height: 720px) {
+    #cmp-root .cmp-home-apps {
+        margin-top: 38px;
+    }
+
+    #cmp-root .cmp-home-clock {
+        font-size: 55px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cmp-root *,
+    #cmp-root *::after {
+        transition: none !important;
+    }
+}

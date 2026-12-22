@@ -1,0 +1,12 @@
+{
+  "display_name": "koi",
+  "loading_order": 130,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "lliysp",
+  "version": "0.3.4",
+  "minimum_client_version": "1.13.0",
+  "auto_update": false
+}

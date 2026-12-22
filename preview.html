@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>koi · 试玩预览</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="preview.css">
+</head>
+<body class="pv-body">
+    <main class="pv-stage">
+        <header class="pv-brandbar">
+            <span class="pv-mark">SillyTavern</span>
+            <span class="pv-chip">koi 预览</span>
+        </header>
+
+        <section class="pv-chat" aria-label="示例酒馆聊天">
+            <header class="pv-chat-head">
+                <span class="pv-avatar" aria-hidden="true">岚</span>
+                <div class="pv-chat-title">
+                    <h1>夜航船</h1>
+                    <p>示例对话 · 不是真实聊天</p>
+                </div>
+                <span class="pv-chat-time">22:47</span>
+            </header>
+            <div class="pv-messages">
+                <p class="pv-day">一个安静的夜晚</p>
+                <p class="pv-msg pv-msg--them">今晚的月亮很好。你那边看得见吗？</p>
+                <p class="pv-msg pv-msg--me">看得见。风也刚好。</p>
+                <p class="pv-msg pv-msg--them">我把这一晚的聊天装订成了一本书。要不要读一读？</p>
+            </div>
+            <div class="pv-composer">
+                <span class="pv-composer-text">说点什么…</span>
+                <span class="pv-send" aria-hidden="true">↗</span>
+            </div>
+        </section>
+
+        <aside class="pv-note">
+            <strong>右下角那条小锦鲤。</strong>
+            点一下悬浮球，里面装好了尺素、扫雷和数独。<br>
+            这是一个独立的试玩页面，不会读写真实酒馆聊天。
+            <div class="pv-try-row" aria-label="直接打开某个界面">
+                <a href="?app=home">桌面</a>
+                <a href="?app=minesweeper">扫雷</a>
+                <a href="?app=chisu">尺素</a>
+                <a href="?app=sudoku">数独</a>
+                <a href="?closed=1">只看悬浮球</a>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        window.__CHISU_MINI_PHONE_BASE__ = new URL('.', location.href).href;
+        const pvQuery = new URLSearchParams(location.search);
+        window.__CHISU_MINI_PHONE_DEMO__ = !pvQuery.has('closed');
+        window.__CHISU_MINI_PHONE_START__ = pvQuery.get('app') || 'home';
+    </script>
+    <script src="phone.js"></script>
+</body>
+</html>
