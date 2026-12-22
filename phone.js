@@ -342,10 +342,30 @@
 
     /* ───────────────────────────── DOM rendering ───────────────────────────── */
 
+    // 初级 9×9 把格子放大到刚好铺满棋盘区域（包含 1px 分格），字号/图标随 --cell 一起放大。
+    // 中级 16×16 与高级 30×16 保持原来的 18px 格；高级仍可横向滑动。
+    function sweepCellSize(g, d) {
+        if (g.difficulty !== 'beginner' || !el.boardWrap) return d.cell;
+        const wrapStyle = window.getComputedStyle(el.boardWrap);
+        const horizontalPadding = (parseFloat(wrapStyle.paddingLeft) || 0) + (parseFloat(wrapStyle.paddingRight) || 0);
+        const available = el.boardWrap.clientWidth - horizontalPadding;
+        if (!(available > 0)) return d.cell;
+        const gap = 1;
+        const fitted = Math.floor(((available - gap * (g.cols - 1)) / g.cols) * 1000) / 1000;
+        return Math.max(d.cell, fitted);
+    }
+
+    function layoutSweepBoard(g = state.game) {
+        if (!el.board || !g) return;
+        const d = DIFFICULTIES[g.difficulty];
+        if (!d) return;
+        el.board.style.setProperty('--cell', `${sweepCellSize(g, d)}px`);
+        el.board.style.gridTemplateColumns = `repeat(${g.cols}, var(--cell))`;
+    }
+
     function renderSweep() {
         if (!root || !el.board || !state.game) return;
         const g = state.game;
-        const d = DIFFICULTIES[g.difficulty];
         root.dataset.sweepDifficulty = g.difficulty;
         root.dataset.sweepMode = state.flagMode ? 'flag' : 'reveal';
         root.querySelectorAll('[data-difficulty]').forEach(button => {
@@ -369,8 +389,7 @@
             else if (state.flagMode) el.sweepFoot.textContent = '插旗模式 · 轻点格子插旗 / 再点取消';
             else el.sweepFoot.textContent = g.cols > 16 ? '翻开模式 · 棋盘可左右滑动 · 桌面右键插旗' : '翻开模式 · 轻点格子翻开 · 桌面右键插旗';
         }
-        el.board.style.setProperty('--cell', `${d.cell}px`);
-        el.board.style.gridTemplateColumns = `repeat(${g.cols}, var(--cell))`;
+        layoutSweepBoard(g);
         const oldScroll = el.boardWrap ? el.boardWrap.scrollLeft : 0;
         const html = [];
         for (let i = 0; i < g.cells.length; i++) {
@@ -993,6 +1012,7 @@
             setBallPosition(position.left, position.top);
         }
         if (state.open) placePhone();
+        if (state.open && state.app === 'minesweeper') layoutSweepBoard();
     }
 
     function openPhone() {
