@@ -42,13 +42,19 @@ node preview-server.mjs
 
 ## 在酒馆里
 
-把仓库放到 SillyTavern 的扩展目录（目录名用 `chisu-mini-phone`）：
+**推荐：直接在酒馆里安装。** 打开 SillyTavern →「扩展程序」→「安装扩展」，填入仓库地址：
 
 ```
-git clone https://github.com/lliysp/koi-mini-phone.git data/default-user/extensions/chisu-mini-phone
+https://github.com/lliysp/koi-mini-phone
 ```
 
-刷新酒馆页面，在「扩展程序」列表里启用 **koi**。
+酒馆会自己把仓库克隆到扩展目录（默认用仓库名 `koi-mini-phone` 作为目录名）。刷新酒馆页面，在「扩展程序」里启用 **koi** 即可。已经装过 koi 的机器不用再安装一次，更新已有安装后刷新酒馆即可。
+
+也可以手动安装：把仓库克隆到扩展目录，目录名不与已有扩展冲突即可，然后刷新酒馆并启用 **koi**。
+
+```
+git clone https://github.com/lliysp/koi-mini-phone.git data/default-user/extensions/koi-mini-phone
+```
 
 ## 已知边界
 
