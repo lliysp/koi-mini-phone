@@ -56,6 +56,27 @@
         #shelfView .brand h1 { display: block; white-space: normal; overflow-wrap: anywhere; }
         #shelfView .brand h1 .brand-name { display: inline; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
         #shelfView .brand h1 em { white-space: nowrap; }
+        /* 当前聊天只手动装订：书架头部下方一个明确入口，不再打开尺素就偷偷导入/更新。 */
+        #shelfView .koi-bind-bar { display: flex; margin: -12px 0 14px; }
+        #shelfView .koi-bind-bar[hidden] { display: none; }
+        #shelfView .koi-bind-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 5px 12px;
+            border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line-strong));
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+            color: var(--accent);
+            font-family: var(--ui);
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: .04em;
+        }
+        #shelfView .koi-bind-btn:active { background: color-mix(in srgb, var(--accent) 21%, var(--surface)); }
+        #shelfView .koi-bind-btn:disabled { opacity: .56; }
     `;
 
     const rootId = 'cmp-root';
@@ -698,6 +719,71 @@
     }
 
     let liveChatSyncPromise = null;
+    let koiChatBindBusy = false;
+    let koiRenderRuleSyncPromise = null;
+
+    function koiChisuDocument() {
+        try { return el.chisuFrame ? el.chisuFrame.contentDocument : null; } catch (e) { return null; }
+    }
+
+    function currentTavernBindableMessages() {
+        const context = readCurrentTavernContext();
+        if (!context || !Array.isArray(context.chat)) return [];
+        return context.chat.filter(m => m && (typeof m.mes === 'string' || Array.isArray(m.swipes)));
+    }
+
+    function bindKoiChatButton() {
+        const doc = koiChisuDocument();
+        const button = doc && doc.getElementById('koiBindChatBtn');
+        if (!button || button.dataset.koiBound === '1') return;
+        button.dataset.koiBound = '1';
+        button.addEventListener('click', () => { void handleKoiChatBindClick(); });
+    }
+
+    function refreshKoiChatBindButton() {
+        const doc = koiChisuDocument();
+        const bar = doc && doc.getElementById('koiBindBar');
+        const button = doc && doc.getElementById('koiBindChatBtn');
+        if (!bar || !button) return;
+        const available = currentTavernBindableMessages().length > 0;
+        bar.hidden = !available;
+        button.disabled = !available || koiChatBindBusy;
+        button.textContent = koiChatBindBusy ? '正在装订…' : '装订当前聊天';
+    }
+
+    async function handleKoiChatBindClick() {
+        if (koiChatBindBusy) return false;
+        koiChatBindBusy = true;
+        refreshKoiChatBindButton();
+        try {
+            return await syncCurrentChatToChisu();
+        } finally {
+            koiChatBindBusy = false;
+            refreshKoiChatBindButton();
+        }
+    }
+
+    // 酒馆 Regex 只是“怎么显示”，和是否装订当前聊天无关：打开尺素时仍然自动读取，
+    // 让已有书继续按当前酒馆规则渲染；它不写书、不创建新书，也不更新聊天内容。
+    function refreshTavernRenderRules(context) {
+        if (koiRenderRuleSyncPromise) return koiRenderRuleSyncPromise;
+        koiRenderRuleSyncPromise = (async () => {
+            let reader;
+            try { reader = el.chisuFrame && el.chisuFrame.contentWindow.__srbookReader; } catch (e) { return false; }
+            if (!reader || typeof reader.setTavernRenderRules !== 'function') return false;
+            const current = context || readCurrentTavernContext();
+            if (!current) return false;
+            try {
+                const tavernRules = await readTavernRegexScripts(current);
+                reader.setTavernRenderRules(tavernRegexToRenderRules(tavernRules, current));
+                return true;
+            } catch (e) {
+                console.warn('[koi] 同步酒馆正则失败（不影响已有书阅读）', e);
+                return false;
+            }
+        })().finally(() => { koiRenderRuleSyncPromise = null; });
+        return koiRenderRuleSyncPromise;
+    }
 
     function readCurrentTavernContext() {
         try {
@@ -770,15 +856,10 @@
             } catch (e) { return false; }
             const context = readCurrentTavernContext();
             if (!reader || !importer || !context) return false;
-            const messages = context.chat.filter(m => m && (typeof m.mes === 'string' || Array.isArray(m.swipes)));
+            const messages = currentTavernBindableMessages();
             if (!messages.length) return false;
 
-            try {
-                if (typeof reader.setTavernRenderRules === 'function') {
-                    const tavernRules = await readTavernRegexScripts(context);
-                    reader.setTavernRenderRules(tavernRegexToRenderRules(tavernRules, context));
-                }
-            } catch (e) { console.warn('[koi] 同步酒馆正则失败（不影响当前聊天装订）', e); }
+            await refreshTavernRenderRules(context);
 
             const metadata = context.chatMetadata && typeof context.chatMetadata === 'object' ? context.chatMetadata : {};
             const rawTitle = metadata.chat_title || metadata.title || context.chatId || context.name2 || '当前聊天';
@@ -821,7 +902,8 @@
         state.app = name;
         applyApp();
         if (name === 'chisu' && el.chisuFrame && el.chisuFrame.closest('.cmp-app')?.classList.contains('is-loaded')) {
-            void syncCurrentChatToChisu();
+            refreshKoiChatBindButton();
+            void refreshTavernRenderRules();
         }
     }
 
@@ -916,7 +998,8 @@
         updateClock();
         applyApp();
         if (state.app === 'chisu' && el.chisuFrame && el.chisuFrame.closest('.cmp-app')?.classList.contains('is-loaded')) {
-            void syncCurrentChatToChisu();
+            refreshKoiChatBindButton();
+            void refreshTavernRenderRules();
         }
     }
 
@@ -1065,7 +1148,9 @@
                         ready = Boolean(win.__srbookReader) && doc.readyState === 'complete' && (!splash || splash.classList.contains('is-hiding'));
                     } catch (e) { /* iframe still navigating */ }
                     if (ready) {
-                        void syncCurrentChatToChisu().catch(() => false).finally(() => app.classList.add('is-loaded'));
+                        bindKoiChatButton();
+                        refreshKoiChatBindButton();
+                        void refreshTavernRenderRules().catch(() => false).finally(() => app.classList.add('is-loaded'));
                         return;
                     }
                     if (Date.now() - started > 15000) {
