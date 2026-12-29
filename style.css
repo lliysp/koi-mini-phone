@@ -140,9 +140,9 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 334px;
-    height: min(656px, calc(100vh - 16px));
-    height: min(656px, calc(100dvh - 16px));
+    width: min(380px, calc(100vw - 52px));
+    height: min(780px, calc(100vh - 28px));
+    height: min(780px, calc(100dvh - 28px));
     z-index: 4;
     pointer-events: auto;
     padding: 9px;
@@ -1198,13 +1198,16 @@
 
 @media (max-width: 430px) {
     #cmp-root .cmp-phone {
-        width: min(334px, calc(100vw - 20px));
-        padding: 7px;
-        border-radius: 42px;
+        width: calc(100vw - 16px);
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        padding: 5px;
+        border-radius: 34px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
     }
 
     #cmp-root .cmp-screen {
-        border-radius: 34px;
+        border-radius: 29px;
     }
 
     #cmp-root .cmp-ball {
