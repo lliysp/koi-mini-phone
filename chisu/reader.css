@@ -4219,10 +4219,14 @@ html[data-theme="dark"] .toc-batch-delete-btn { color: #f09583; }
     box-sizing: border-box;
     width: calc(100% - 44px);
     max-width: 676px;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 8px;
     padding: 0;
 }
 #tocDrawer .toc-tool-btn {
+    flex: 0 0 auto;
     padding: 6px 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -4236,13 +4240,18 @@ html[data-theme="dark"] .toc-batch-delete-btn { color: #f09583; }
     color: var(--accent);
     text-decoration: none;
 }
-#tocDrawer .toc-merge-hint {
-    box-sizing: border-box;
-    width: calc(100% - 44px);
-    max-width: 676px;
-    margin: 9px 0 4px;
+#tocDrawer .toc-tools .toc-merge-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
     color: var(--fg-faint);
     font-size: 11.5px;
+    line-height: 1.7;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 #tocDrawer .toc-list {
     flex: 1 1 auto;
