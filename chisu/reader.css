@@ -4131,3 +4131,166 @@ html[data-theme="dark"] .toc-batch-delete-btn { color: #f09583; }
     text-align: center;
 }
 #groupSheet .group-ungroup-btn:disabled { opacity: .35; }
+
+/* ═══════════════════════════ v1.13.0 目录全屏页 ═══════════════════════════ */
+#tocMask { background: var(--bg); animation: none; }
+#tocDrawer {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: none;
+    align-items: center;
+    border-left: 0;
+    animation: tocFullIn .26s cubic-bezier(.2, .75, .3, 1) both;
+}
+@keyframes tocFullIn {
+    from { opacity: .35; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#tocDrawer .drawer-head,
+#tocDrawer .drawer-count,
+#tocDrawer .toc-list,
+#tocDrawer .toc-bookmarks {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 720px;
+}
+#tocDrawer .drawer-head {
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 22px 4px;
+}
+#tocDrawer .drawer-head > div:first-child { min-width: 0; }
+#tocDrawer .drawer-kicker {
+    margin-bottom: 6px;
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: .18em;
+}
+#tocDrawer .drawer-title {
+    font-size: 24px;
+    line-height: 1.28;
+    letter-spacing: -.015em;
+    -webkit-line-clamp: 2;
+}
+#tocDrawer .drawer-count {
+    padding: 0 22px 14px;
+    font-size: 11.5px;
+    letter-spacing: .01em;
+}
+#tocDrawer #tocClose {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--fg-soft);
+    font-size: 21px;
+}
+#tocDrawer #tocClose:active { background: var(--accent-soft); color: var(--accent); }
+#tocDrawer .drawer-tabs {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: calc(100% - 44px);
+    max-width: 676px;
+    gap: 2px;
+    margin: 0 0 12px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+#tocDrawer .drawer-tab {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: var(--fg-soft);
+    font-size: 12.5px;
+    text-align: center;
+}
+#tocDrawer .drawer-tab.is-on { background: var(--accent-soft); color: var(--accent); }
+#tocDrawer .drawer-tab.is-on::after { display: none; }
+#tocDrawer .drawer-tab-count { font-size: 11px; }
+#tocDrawer .toc-tools {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: calc(100% - 44px);
+    max-width: 676px;
+    justify-content: flex-end;
+    padding: 0;
+}
+#tocDrawer .toc-tool-btn {
+    padding: 6px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--fg-soft);
+    font-size: 11.5px;
+}
+#tocDrawer .toc-tool-btn.is-on {
+    border-color: transparent;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+}
+#tocDrawer .toc-merge-hint {
+    box-sizing: border-box;
+    width: calc(100% - 44px);
+    max-width: 676px;
+    margin: 9px 0 4px;
+    color: var(--fg-faint);
+    font-size: 11.5px;
+}
+#tocDrawer .toc-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+#tocDrawer .toc-bookmarks {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 2px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+#tocDrawer .toc-row { gap: 4px; }
+#tocDrawer .toc-row + .toc-row { border-top: 1px solid var(--line); }
+#tocDrawer .toc-row .toc-item {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 4px 14px 6px;
+    font-size: 16px;
+}
+#tocDrawer .toc-item .idx {
+    flex: 0 0 30px;
+    padding-top: 5px;
+    font-size: 11px;
+    letter-spacing: .02em;
+    opacity: .85;
+}
+#tocDrawer .toc-item-copy { gap: 5px; }
+#tocDrawer .toc-item .tt {
+    display: -webkit-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-family: var(--reader-font);
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: .005em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+#tocDrawer .toc-item.is-active .tt { font-weight: 600; }
+#tocDrawer .toc-meta { font-size: 11px; }
+#tocDrawer .toc-menu-btn { width: 36px; height: 44px; margin-left: 2px; }
+#tocDrawer .toc-merge-bar {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px max(22px, calc((100% - 676px) / 2)) calc(14px + env(safe-area-inset-bottom, 0px));
+}
