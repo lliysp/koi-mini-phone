@@ -5,7 +5,7 @@
 (() => {
     'use strict';
 
-    const APP_VERSION = "1.13.1";
+    const APP_VERSION = "1.13.2";
     const $ = id => document.getElementById(id);
     const DB_NAME = 'srbook-reader';
     const DB_VER = 3;

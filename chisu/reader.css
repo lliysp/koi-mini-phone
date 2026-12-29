@@ -4288,7 +4288,7 @@ html[data-theme="dark"] .toc-batch-delete-btn { color: #f09583; }
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     font-family: var(--reader-font);
-    font-size: 16.5px;
+    font-size: clamp(13px, calc(var(--reader-size) * .9), 24px);
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: .005em;

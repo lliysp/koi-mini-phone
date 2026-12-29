@@ -872,6 +872,13 @@
     opacity: 1;
 }
 
+/* koi 底部 23px 的回桌面横条压在 reading iframe 上；让尺素让出这段高度，
+   避免它截走「目录」等阅读底栏按钮的点击。 */
+#cmp-root[data-app="chisu"] .cmp-chisu-frame {
+    bottom: auto;
+    height: calc(100% - 23px);
+}
+
 #cmp-root .cmp-chisu-loader {
     position: absolute;
     inset: 0;
