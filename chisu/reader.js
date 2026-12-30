@@ -5,7 +5,7 @@
 (() => {
     'use strict';
 
-    const APP_VERSION = "1.13.2";
+    const APP_VERSION = "1.13.3";
     const $ = id => document.getElementById(id);
     const DB_NAME = 'srbook-reader';
     const DB_VER = 3;
@@ -5971,8 +5971,13 @@
         positionAnnotationToolbar();
     }
     function scheduleSelectionRefresh() {
-        if (selectionTimer) clearTimeout(selectionTimer);
-        selectionTimer = setTimeout(refreshSelectionToolbar, 100);
+        // 拖选择手柄时 selectionchange 很密；用 rAF 合并，不能无限防抖：
+        // 否则 selectionLock 的限制要等松手才跑，拖动中选区能跨段/跨页把页面带跑。
+        if (selectionTimer) return;
+        selectionTimer = requestAnimationFrame(() => {
+            selectionTimer = 0;
+            refreshSelectionToolbar();
+        });
     }
     function newAnnotationId() {
         return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
